@@ -1,4 +1,12 @@
-export const supportEmail = "support@braincepto.com";
+export const merchantDefaults = {
+  name: "Murantix OÜ",
+  address:
+    "Harju maakond, Tallinn, Lasnamäe linnaosa, Vikerlase tn 13-107, 13616",
+  country: "Estonia",
+  registration: "17643989",
+  email: "support@braincepto.com",
+  phone: "+44 7537 134608",
+};
 
 export const games = [
   [
@@ -92,7 +100,7 @@ export const previewSeconds = 40;
 export const previewMs = previewSeconds * 1000;
 export const paidMs = 600000;
 export const creditsPerGame = 25;
-export const policyVersion = 2;
+export const policyVersion = 3;
 export const pricing = {
   min: 500,
   max: 50000,

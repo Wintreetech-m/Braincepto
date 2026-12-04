@@ -8,7 +8,7 @@ import limiter from "express-rate-limit";
 import pinoHttp from "pino-http";
 import { Prisma } from "@prisma/client";
 import { ZodError } from "zod";
-import { supportEmail } from "@percepto/shared";
+import { merchantDefaults } from "@percepto/shared";
 import { ApiError, checkCsrf, db, origin, prod } from "./core";
 import { auth } from "./auth";
 import { gameRoutes } from "./game-routes";
@@ -88,14 +88,15 @@ export function createApp() {
   });
   app.get("/api/v1/merchant", (_req, res) =>
     res.json({
-      name: process.env.MERCHANT_NAME?.trim() || "Murantix OÜ",
+      name: process.env.MERCHANT_NAME?.trim() || merchantDefaults.name,
       address:
         process.env.MERCHANT_ADDRESS?.trim() ||
-        "Harju maakond, Tallinn, Lasnamäe linnaosa, Vikerlase tn 13-107, 13616",
-      country: process.env.MERCHANT_COUNTRY ?? "",
-      registration: process.env.MERCHANT_REGISTRATION ?? "",
-      email: process.env.SUPPORT_EMAIL?.trim() || supportEmail,
-      phone: process.env.SUPPORT_PHONE ?? "",
+        merchantDefaults.address,
+      country: process.env.MERCHANT_COUNTRY?.trim() || merchantDefaults.country,
+      registration:
+        process.env.MERCHANT_REGISTRATION?.trim() || merchantDefaults.registration,
+      email: process.env.SUPPORT_EMAIL?.trim() || merchantDefaults.email,
+      phone: process.env.SUPPORT_PHONE?.trim() || merchantDefaults.phone,
     }),
   );
   app.use("/api/v1/auth", auth);

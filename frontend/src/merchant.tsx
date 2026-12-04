@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { supportEmail } from "@percepto/shared";
+import { merchantDefaults } from "@percepto/shared";
 import { api } from "./client";
 
 const fields = [
@@ -14,23 +14,25 @@ const fields = [
 export function useMerchant() {
   return useQuery({
     queryKey: ["merchant"],
-    queryFn: () => api<Record<string, string>>("/merchant"),
+    queryFn: () => api<typeof merchantDefaults>("/merchant"),
   });
 }
 
 export function BusinessContact() {
   const { data } = useMerchant();
-  const email = data?.email || supportEmail;
+  const { name, address, country, email, phone, registration } = {
+    ...merchantDefaults,
+    ...data,
+  };
 
   return (
     <address className="business-contact">
-      {data?.name && <strong>{data.name}</strong>}
-      {data?.address && <span>{data.address}</span>}
+      <strong>{name}</strong>
+      <span>{address}</span>
+      <span>{country}</span>
+      <span>Company registration number {registration}</span>
       <a href={"mailto:" + email}>{email}</a>
-      {data?.phone && <a href={"tel:" + data.phone}>{data.phone}</a>}
-      {data?.registration && (
-        <span>Business registration {data.registration}</span>
-      )}
+      <a href={"tel:" + phone.replace(/[^+\d]/g, "")}>{phone}</a>
     </address>
   );
 }

@@ -19,7 +19,7 @@ export const legal = [
       ],
       [
         "Accounts and family profiles",
-        "Keep your account credentials private and provide accurate information. Adults can manage separate profiles for younger players. Purchases require an eligible adult account with purchase controls enabled.",
+        "You must be at least 15 to create your own account. Keep your credentials private, use an email address you can access and contact support if someone uses your account without permission. An adult can set up and manage profiles for younger players. Buying credits requires a verified adult account with purchase controls enabled.",
       ],
       [
         "One-time purchases",
@@ -30,8 +30,20 @@ export const legal = [
         "Play for personal entertainment and follow the Acceptable Use Policy. Contact support if an error affects your account, credits or access to a game.",
       ],
       [
+        "Technical requirements and interruption",
+        "You need a supported web browser, an internet connection and essential cookies for sign-in and saved gameplay. Game controls and supported input methods vary by puzzle. If a connection problem interrupts a paid attempt, reopen the game to check its state and contact support if you were charged for an attempt you could not use.",
+      ],
+      [
+        "Changes to games and terms",
+        "Braincepto may update games, features or pricing. Review the price and terms shown before confirming an order. If a change affects a completed order or paid access, contact support about the order and the remedies available to you.",
+      ],
+      [
         "Your consumer rights",
-        "These terms do not limit any rights that applicable consumer law gives you. See the Refund and Cancellation Policy for how to request a review.",
+        "Mandatory consumer protections that apply where you live continue to apply. If a charge or digital feature does not match what was agreed, contact Braincepto first. If the issue remains unresolved and your claim is eligible, you can apply to Estonia’s Consumer Disputes Committee.",
+        {
+          label: "Consumer Disputes Committee guidance",
+          href: "https://www.ttja.ee/en/submission-statement",
+        },
       ],
     ],
   },
@@ -42,20 +54,32 @@ export const legal = [
       "What information Braincepto handles and how to make a privacy request.",
     parts: [
       [
-        "Information we handle",
-        "Account information includes your name, email address and sign-in records. We also keep game activity, scores, credit balances, order and refund records, support messages and settings you choose. We store a password hash to verify sign-ins.",
+        "Who controls your information",
+        "The company listed above operates Braincepto and is the controller for the personal data described in this policy. Use the contact details above for privacy requests and questions.",
       ],
       [
-        "Why we use it",
-        "We use this information to run accounts and games, secure sessions, maintain your wallet, administer purchase controls and respond to support requests. If you opt in to a leaderboard, your display name and qualifying score can appear publicly.",
+        "Information we handle",
+        "When you register, we receive your display name, email address, age eligibility declarations and acceptance of the policies. We store a password hash for sign-in. We keep sign-in sessions, game progress and scores, child profile names you provide, wallet and order records, refund requests, preferences and support messages. Requests also generate technical information such as cookie identifiers and request logs.",
+      ],
+      [
+        "Why we use it and our legal bases",
+        "We use information necessary to provide your account, games, wallet and orders to perform our agreement with you. We rely on legitimate interests to secure the service, prevent misuse and investigate faults. We keep records as required by applicable accounting, consumer protection and other legal obligations. If you opt in to a leaderboard, your display name and qualifying score can appear publicly. You can turn off leaderboard participation in your account settings.",
       ],
       [
         "Service providers and payments",
-        "Hosting, database and email providers help operate the service. When hosted checkout is used, the payment provider handles card entry. Braincepto keeps order details and provider references for fulfillment, support and refunds. Please keep card numbers, security codes and passwords out of support messages.",
+        "Hosting, database and email providers help deliver the service. When hosted checkout is used, the payment provider handles card entry. Braincepto keeps order details and payment references for fulfillment, support and refunds. Where an authorized provider processes personal data outside the European Economic Area, an applicable transfer safeguard is required. Contact us for information about the safeguards for a particular transfer.",
       ],
       [
-        "Retention and requests",
-        "We keep information as needed to provide the service, manage account and payment records, and meet applicable obligations. Contact support to request access, correction or deletion, or to ask about retention. We may verify that the request comes from the relevant account holder or parent.",
+        "How long we keep records",
+        "We use the life of an account and the need to operate the service to determine how long to keep account and gameplay information. For payment, refund and support records, retention also depends on accounting requirements, disputes, and applicable legal obligations. Sign-in sessions and account email links expire. You can ask us about the retention period for a specific record.",
+      ],
+      [
+        "Your privacy rights",
+        "Depending on the circumstances, you can request access, correction, deletion, restriction or a portable copy of your data, object to certain processing, or withdraw consent where we rely on it. Use your account’s data export option where available, or contact support. We may ask you to confirm your identity or authority over a child’s profile. You can also complain to your local data protection authority or to Estonia’s Data Protection Inspectorate.",
+        {
+          label: "Estonian Data Protection Inspectorate",
+          href: "https://www.aki.ee/en/guidelines-legislation/how-can-we-help-foreign-persons-and-authorities",
+        },
       ],
     ],
   },
@@ -70,15 +94,31 @@ export const legal = [
       ],
       [
         "Request a refund review",
-        "For a completed order, open Dashboard → Refunds and select the order. Include the order reference and what went wrong. If you cannot open the dashboard, contact support. Please report issues such as a duplicate charge or credits that did not arrive.",
+        "For a completed order, open Dashboard → Refunds and select the order. Include the order reference, the date, the problem and the outcome you want. If you cannot open the dashboard, send an email to the support address above from the address you used for the order.",
       ],
       [
         "How refunds are handled",
-        "We review the order, credit activity and the reason for the request. The standard refund process requires enough credits in your wallet to reverse the purchase. Contact support if some credits have been spent. If a card refund is approved, it goes through the payment provider to the original payment method in the original purchase currency. Your provider or issuer determines when it appears on your statement.",
+        "We review the order, wallet activity and the reason for your request. For a routine reversal, the wallet needs enough credits to reverse the purchase. If credits have been spent, contact support so we can review your request and any statutory remedy. An approved card refund goes to the original method in the original currency. Your payment provider determines when the refund appears on your statement.",
       ],
       [
-        "Consumer rights and test orders",
-        "Your applicable consumer rights still apply. A refund for a test order updates the test balance and does not transfer money.",
+        "Statutory withdrawal",
+        "Where a statutory right of withdrawal applies to your online purchase, the usual EU withdrawal period is 14 days from the day the digital contract is concluded. To exercise that right, send a clear statement before the deadline using the email or postal address above. For example, write “I am withdrawing from my purchase of Gaming Credits” and include your name, order reference and purchase date. Exceptions for early delivery of digital content apply only when the legal conditions are met.",
+        {
+          label: "Estonian Law of Obligations Act",
+          href: "https://www.riigiteataja.ee/en/eli/ee/506112013011/consolide/current",
+        },
+      ],
+      [
+        "Missing delivery, errors and unresolved complaints",
+        "Contact support if credits were charged twice, failed to arrive, or could not be used because the service did not work as agreed. Statutory rights to a remedy continue to apply. If a written complaint does not resolve an eligible dispute, you can contact Estonia’s Consumer Disputes Committee.",
+        {
+          label: "Submit a consumer dispute",
+          href: "https://www.ttja.ee/en/submission-statement",
+        },
+      ],
+      [
+        "Test order refunds",
+        "A test refund updates the test wallet and order record. Test checkout does not charge a payment method or transfer money.",
       ],
     ],
   },
@@ -97,7 +137,11 @@ export const legal = [
       ],
       [
         "If delivery is delayed",
-        "If the order shows as paid but the credits are missing, send support the order reference and the amount and currency shown in Transactions so we can investigate.",
+        "If an order shows as paid but the credits are missing, send support the order reference and the amount and currency shown in Transactions. Keep the receipt if you have one. If a delivery problem cannot be resolved, see the Refund and Cancellation Policy for next steps and the remedies that may apply.",
+      ],
+      [
+        "Access after delivery",
+        "Sign in to the account that placed the order and open Wallet to check the balance. Credits are available online and can be used to confirm game attempts from that account. The order does not include a shipment, a downloadable license key or access to another account.",
       ],
     ],
   },
@@ -115,12 +159,16 @@ export const legal = [
         "Choose USD or EUR when requesting a quote. Before you confirm, the order summary shows the credit amount, the selected currency, the base price, any applicable tax and the final total. The quote also shows its expiry time.",
       ],
       [
+        "Purchase authorization",
+        "Checkout requires a verified adult account with purchases enabled. Purchase controls apply per order and over time. You confirm your password and the applicable purchase terms when authorizing checkout. Each completed order is a separate purchase with no recurring billing or automatic reload.",
+      ],
+      [
         "Payment confirmation and records",
         "When a hosted payment provider is used, enter card details only on that provider’s checkout page. Review the merchant details and refund policy before confirming. You can find completed orders and receipts in Transactions.",
       ],
       [
         "Questions about an order",
-        "Contact Braincepto support with the order reference for help with a pending order, a duplicate charge, cancellation or a refund. Keep full card numbers and security codes out of support messages.",
+        "Check Transactions before retrying an order that appears pending. If you need help with a decline, duplicate charge, cancellation or refund, contact Braincepto with the order reference. Keep full card numbers, passwords and security codes out of support messages.",
       ],
     ],
   },
@@ -130,16 +178,20 @@ export const legal = [
     summary: "Essential cookies, local storage and your browser choice.",
     parts: [
       [
-        "Essential cookies",
-        "Braincepto uses cookies to secure requests, keep you signed in and manage eligibility for guest game previews. The guest cookie is set when a guest game is started and lasts up to 30 days.",
+        "Sign-in and security cookies",
+        "The percepto_auth cookie keeps you signed in. A regular sign-in uses a browser session cookie and expires on the server after one day. Choosing Remember me keeps the cookie for up to 30 days. The percepto_csrf session cookie helps confirm that requests changing your account or game came from your browser.",
+      ],
+      [
+        "Guest preview cookie",
+        "The percepto_guest cookie stores a guest identifier so Braincepto can manage preview eligibility in your browser. It can be set when you start a game or access a saved game session and lasts up to 30 days.",
       ],
       [
         "Browser storage",
-        "Session storage helps reopen a game after an interruption. Local storage remembers your cookie choice in this browser.",
+        "Session storage keeps game session references for reopening an attempt in the same tab. Local storage remembers your cookie choice in this browser until you remove the stored preference. Your wallet and order history are stored with your account.",
       ],
       [
         "Your cookie choice",
-        "Braincepto currently uses no optional tracking cookies. Choose Accept all or Reject optional in the notice. You can reopen it from Cookie settings in the footer. Blocking essential cookies in your browser may interrupt sign-in and gameplay.",
+        "Braincepto currently uses no optional tracking cookies. You can reopen the notice from Cookie settings in the footer. Your browser settings let you remove cookies and site storage. Blocking essential cookies may prevent sign-in, saved game access or guest previews. See the Privacy Policy for your personal data rights.",
       ],
     ],
   },
@@ -154,11 +206,15 @@ export const legal = [
       ],
       [
         "Spending credits",
-        `A paid game attempt costs ${creditsPerGame} credits and lasts up to ${paidMinutes} minutes. The game screen asks you to confirm the credit deduction. View your balance and credit movements in Wallet.`,
+        `A paid game attempt costs ${creditsPerGame} credits and lasts up to ${paidMinutes} minutes. The game screen asks you to confirm the deduction before continuing. You can spend credits already in your wallet, including credits added by an administrator, without verifying your email. Buying new credits has separate verification and eligibility requirements.`,
       ],
       [
         "Order adjustments",
-        "An approved refund adjusts the wallet. If a balance or transaction looks wrong, send support the order reference and a description of the issue.",
+        "An approved refund adjusts the wallet. Support can record a correction to a wallet balance. Review Wallet for your balance and credit movements. If you think a deduction or adjustment is incorrect, send support the game name or order reference and the approximate time.",
+      ],
+      [
+        "Paid attempts and family profiles",
+        "Confirming a deduction unlocks one attempt in the selected game. The paid timer runs until the attempt expires. Paid gameplay in a child profile requires the parent to enable it for that profile and authorize the attempt with their password.",
       ],
     ],
   },
@@ -169,11 +225,15 @@ export const legal = [
     parts: [
       [
         "Set up family play",
-        "An adult creates and manages profiles for younger players through the adult account. Use a display name and keep the adult password private. The account holder can switch back to parent mode using their password.",
+        "Independent accounts are available from age 15. Adults can set up profiles for younger players through an adult account. Choose a display name that avoids unnecessary personal details, keep the adult password private and use it to return from a child profile to parent mode.",
       ],
       [
         "Manage spending",
-        "Purchases require an eligible adult account. Child mode blocks checkout. The adult account holder controls spending settings and can authorize paid gameplay where the app allows it.",
+        "Purchases require an eligible, verified adult account with purchase controls enabled. Child mode blocks checkout and access to the parent’s purchase settings. The adult can enable paid gameplay for a specific profile and must enter their password to authorize a paid attempt.",
+      ],
+      [
+        "Managing a child profile",
+        "The adult account holder can manage or remove a profile from Family settings. Profile information is handled as described in the Privacy Policy. Contact support if you believe a profile was set up without appropriate permission or you want to review information associated with it.",
       ],
       [
         "Questions about a child profile",
@@ -192,7 +252,11 @@ export const legal = [
       ],
       [
         "Play fairly",
-        "Keep scores, wallet records and checkout activity accurate. Attempts to manipulate results or interfere with the service can lead to account restrictions. Send support the details if you discover a problem.",
+        "Play through the provided game controls. Do not use automation to falsify scores, manipulate credits or payments, bypass account limits, or disrupt other players’ access. Do not use another person’s account or payment method without permission.",
+      ],
+      [
+        "Report problems and request a review",
+        "Report harmful conduct, unexpected account activity or a game defect through support. Include the relevant page and time. Braincepto may restrict an account to investigate misuse or protect other users. If you believe a restriction was applied in error, contact support for a review.",
       ],
     ],
   },
@@ -206,8 +270,12 @@ export const legal = [
         "Braincepto supports keyboard navigation in menus and forms, reduced-motion settings and responsive layouts. Some puzzles rely on identifying shapes or positions. Color Sense includes a pattern mode.",
       ],
       [
+        "Game controls and timing",
+        "Review the game instructions for its timing and controls. Some puzzles rely on speed, visual memory or precise pointer input. The navigation, policies and support forms are available separately from the game boards.",
+      ],
+      [
         "Get help",
-        "If a page, game or checkout step is difficult to use, contact support with the page or game name, your device and how you navigate. Tell us where you got stuck so we can investigate.",
+        "If a page, game or checkout step is difficult to use, contact support with the page or game name, your browser or device and the step that caused the issue. If you need information in a different format or help using a particular feature, tell us what would help.",
       ],
     ],
   },
@@ -223,6 +291,10 @@ export const legal = [
       [
         "Test checkout",
         "Test prices, payments and receipts are for evaluating the purchase flow. Test orders do not charge a payment method or transfer real money.",
+      ],
+      [
+        "Availability and errors",
+        "Game access can be interrupted by a browser, network or service problem. Contact support if an interruption affected a paid attempt or wallet balance. The terms and refund policy explain how we review problems and what remedies may apply.",
       ],
     ],
   },

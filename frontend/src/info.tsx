@@ -100,6 +100,10 @@ export function InfoPage() {
             Contact Braincepto
           </Link>
         </div>
+        <section className="prose-content" aria-labelledby="legal-operator">
+          <h2 id="legal-operator">Company details</h2>
+          <BusinessContact />
+        </section>
       </section>
     );
   if (!policy && !item) return <Navigate to="/404" replace />;
@@ -113,10 +117,19 @@ export function InfoPage() {
           <h1>{policy.title}</h1>
           <p className="lead">{policy.summary}</p>
           <p className="muted">Version {policyVersion}</p>
-          {policy.parts.map(([title, copy]) => (
+          <section aria-labelledby="policy-operator">
+            <h2 id="policy-operator">Company details</h2>
+            <BusinessContact />
+          </section>
+          {policy.parts.map(([title, copy, resource]) => (
             <section key={title}>
               <h2>{title}</h2>
               <p>{copy}</p>
+              {resource && (
+                <a className="text-link" href={resource.href}>
+                  {resource.label}
+                </a>
+              )}
             </section>
           ))}
           <div className="actions">
