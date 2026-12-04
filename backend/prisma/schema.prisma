@@ -1,0 +1,202 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "mongodb"
+  url = env("DATABASE_URL")
+}
+model User {
+  id String @id @default(uuid()) @map("_id")
+  email String @unique
+  name String
+  password String
+  verified Boolean @default(false)
+  suspended Boolean @default(false)
+  adult Boolean
+  role String @default("CUSTOMER")
+  policyVersion Int
+  credits Int @default(0)
+  purchasesEnabled Boolean @default(false)
+  perPurchase Int @default(50000)
+  dailyLimit Int @default(50000)
+  monthlyLimit Int @default(100000)
+  leaderboard Boolean @default(false)
+  createdAt DateTime @default(now())
+  sessions LoginSession[]
+  tokens Token[]
+  games GameSession[]
+  quotes Quote[]
+  orders PaymentOrder[]
+  ledger Ledger[]
+  favorites Favorite[]
+  tickets Ticket[]
+  refunds Refund[]
+  children Child[]
+}
+model LoginSession {
+  id String @id @map("_id")
+  userId String
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade, onUpdate: NoAction)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  reauthAt DateTime?
+  childId String?
+  @@index([userId])
+}
+model Token {
+  id String @id @map("_id")
+  userId String
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade, onUpdate: NoAction)
+  purpose String
+  expiresAt DateTime
+  @@index([userId,purpose])
+}
+model Child {
+  id String @id @default(uuid()) @map("_id")
+  userId String
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade, onUpdate: NoAction)
+  name String
+  paidEnabled Boolean @default(false)
+  games GameSession[]
+}
+model GameSession {
+  id String @id @default(uuid()) @map("_id")
+  userId String?
+  user User? @relation(fields:[userId], references:[id], onDelete: NoAction, onUpdate: NoAction)
+  childId String?
+  child Child? @relation(fields:[childId], references:[id], onDelete:SetNull, onUpdate: NoAction)
+  owner String
+  game String
+  seed Int
+  difficulty Int
+  status String
+  previewUsed Int @default(0)
+  startedAt DateTime?
+  paidUntil DateTime?
+  score Int?
+  state Json?
+  version Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([owner,game])
+  @@index([game,score])
+}
+model Preview {
+  id String @id @default(uuid()) @map("_id")
+  owner String
+  game String
+  gameSessionId String @unique
+  @@unique([owner,game])
+}
+model Quote {
+  id String @id @default(uuid()) @map("_id")
+  userId String
+  user User @relation(fields:[userId], references:[id], onUpdate: NoAction)
+  currency String
+  amount Int
+  credits Int
+  tax Int @default(0)
+  total Int
+  version Int
+  expiresAt DateTime
+  order PaymentOrder?
+  authorization PurchaseAuthorization?
+}
+model PurchaseAuthorization {
+  id String @id @default(uuid()) @map("_id")
+  quoteId String @unique
+  quote Quote @relation(fields:[quoteId], references:[id], onUpdate: NoAction)
+  loginId String
+  expiresAt DateTime
+  usedAt DateTime?
+}
+model PaymentOrder {
+  id String @id @default(uuid()) @map("_id")
+  quoteId String @unique
+  quote Quote @relation(fields:[quoteId], references:[id], onUpdate: NoAction)
+  userId String
+  user User @relation(fields:[userId], references:[id], onUpdate: NoAction)
+  provider String
+  providerRef String?
+  providerRefKey String @unique @default(uuid())
+  paymentIntent String?
+  paymentIntentKey String @unique @default(uuid())
+  @@index([paymentIntent])
+  status String @default("PENDING")
+  acceptedVersion Int
+  paidAt DateTime?
+  createdAt DateTime @default(now())
+  refunds Refund[]
+}
+model Ledger {
+  id String @id @default(uuid()) @map("_id")
+  userId String
+  user User @relation(fields:[userId], references:[id], onUpdate: NoAction)
+  delta Int
+  balance Int
+  reason String
+  reference String @unique
+  createdAt DateTime @default(now())
+  @@index([userId,createdAt])
+}
+model Favorite {
+  id String @id @default(uuid()) @map("_id")
+  userId String
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade, onUpdate: NoAction)
+  game String
+  @@unique([userId,game])
+}
+model Refund {
+  id String @id @default(uuid()) @map("_id")
+  userId String
+  user User @relation(fields:[userId], references:[id], onUpdate: NoAction)
+  orderId String @unique
+  order PaymentOrder @relation(fields:[orderId], references:[id], onUpdate: NoAction)
+  reason String
+  status String @default("REQUESTED")
+  createdAt DateTime @default(now())
+}
+model Ticket {
+  id String @id @default(uuid()) @map("_id")
+  userId String
+  user User @relation(fields:[userId], references:[id], onUpdate: NoAction)
+  subject String
+  status String @default("OPEN")
+  messages TicketMessage[]
+  createdAt DateTime @default(now())
+}
+model TicketMessage {
+  id String @id @default(uuid()) @map("_id")
+  ticketId String
+  ticket Ticket @relation(fields:[ticketId], references:[id], onUpdate: NoAction)
+  staff Boolean @default(false)
+  body String
+  createdAt DateTime @default(now())
+}
+model WebhookEvent {
+  id String @id @map("_id")
+  provider String
+  type String
+  createdAt DateTime @default(now())
+}
+model Dispute {
+  id String @id @map("_id")
+  paymentIntent String
+  status String
+  amount Int
+  currency String
+  reason String
+  updatedAt DateTime @updatedAt
+}
+model Audit {
+  id String @id @default(uuid()) @map("_id")
+  actor String
+  action String
+  target String
+  createdAt DateTime @default(now())
+}
+
+model TransactionGuard {
+  id String @id @map("_id")
+  writeToken String?
+}

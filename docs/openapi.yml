@@ -1,0 +1,1064 @@
+openapi: 3.1.0
+info:
+  title: Braincepto REST API
+  version: 0.1.0
+servers:
+  - url: /api/v1
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: percepto_auth
+    csrf:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+      description: Value returned by GET /auth/me for the current session.
+    stripe:
+      type: apiKey
+      in: header
+      name: Stripe-Signature
+  responses:
+    Error:
+      description: The request could not be completed.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error:
+                type: string
+x-standard-responses: &standardResponses
+  "2XX":
+    description: Request succeeded.
+  default:
+    $ref: "#/components/responses/Error"
+paths:
+  /auth/me:
+    get:
+      tags: [auth]
+      summary: GET /auth/me
+      security: []
+      responses: *standardResponses
+  /auth/register:
+    post:
+      tags: [auth]
+      summary: POST /auth/register
+      security: [{ csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties":
+                  {
+                    "name": { "type": "string" },
+                    "email": { "type": "string", "format": "email" },
+                    "password":
+                      {
+                        "type": "string",
+                        "format": "password",
+                        "maxLength": 128,
+                      },
+                    "adult": { "type": "boolean", "default": false },
+                    "minimumAge":
+                      {
+                        "type": "boolean",
+                        "description": "Confirm that you are at least 15. Older clients can still submit adult=true as their age confirmation.",
+                      },
+                    "accepted": { "const": true },
+                  },
+                "required": ["email", "password", "accepted"],
+              }
+      responses: *standardResponses
+  /auth/login:
+    post:
+      tags: [auth]
+      summary: POST /auth/login
+      security: [{ csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties":
+                  {
+                    "email": { "type": "string", "format": "email" },
+                    "username":
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40,
+                        "description": "Configured administrator username.",
+                      },
+                    "password":
+                      {
+                        "type": "string",
+                        "format": "password",
+                        "maxLength": 128,
+                      },
+                    "remember": { "type": "boolean" },
+                  },
+                "required": ["password"],
+                "oneOf":
+                  [{ "required": ["email"] }, { "required": ["username"] }],
+              }
+      responses: *standardResponses
+  /auth/verify-email:
+    post:
+      tags: [auth]
+      summary: POST /auth/verify-email
+      security: [{ csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties": { "token": { "type": "string" } },
+                "required": ["token"],
+              }
+      responses: *standardResponses
+  /auth/forgot-password:
+    post:
+      tags: [auth]
+      summary: POST /auth/forgot-password
+      security: [{ csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties":
+                  { "email": { "type": "string", "format": "email" } },
+                "required": ["email"],
+              }
+      responses: *standardResponses
+  /auth/reset-password:
+    post:
+      tags: [auth]
+      summary: POST /auth/reset-password
+      security: [{ csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties":
+                  {
+                    "token": { "type": "string" },
+                    "password":
+                      {
+                        "type": "string",
+                        "format": "password",
+                        "maxLength": 128,
+                      },
+                  },
+                "required": ["token", "password"],
+              }
+      responses: *standardResponses
+  /auth/leave-child:
+    post:
+      tags: [auth]
+      summary: POST /auth/leave-child
+      security: [{ csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties":
+                  {
+                    "password":
+                      {
+                        "type": "string",
+                        "format": "password",
+                        "maxLength": 128,
+                      },
+                  },
+                "required": ["password"],
+              }
+      responses: *standardResponses
+  /auth/logout:
+    post:
+      tags: [auth]
+      summary: POST /auth/logout
+      security: [{ csrf: [] }]
+      responses: *standardResponses
+  /auth/resend-verification:
+    post:
+      tags: [auth]
+      summary: POST /auth/resend-verification
+      security: [{ session: [], csrf: [] }]
+      responses: *standardResponses
+  /auth/change-password:
+    post:
+      tags: [auth]
+      summary: POST /auth/change-password
+      security: [{ session: [], csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties":
+                  {
+                    "current":
+                      {
+                        "type": "string",
+                        "format": "password",
+                        "maxLength": 128,
+                      },
+                    "password":
+                      {
+                        "type": "string",
+                        "format": "password",
+                        "maxLength": 128,
+                      },
+                  },
+                "required": ["current", "password"],
+              }
+      responses: *standardResponses
+  /auth/reauthenticate:
+    post:
+      tags: [auth]
+      summary: POST /auth/reauthenticate
+      security: [{ session: [], csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties":
+                  {
+                    "password":
+                      {
+                        "type": "string",
+                        "format": "password",
+                        "maxLength": 128,
+                      },
+                  },
+                "required": ["password"],
+              }
+      responses: *standardResponses
+  /games:
+    get:
+      tags: [catalogue]
+      summary: GET /games
+      security: []
+      responses: *standardResponses
+  /games/featured:
+    get:
+      tags: [catalogue]
+      summary: GET /games/featured
+      security: []
+      responses: *standardResponses
+  /games/popularity:
+    get:
+      tags: [catalogue]
+      summary: GET /games/popularity
+      security: []
+      responses: *standardResponses
+  /games/{slug}:
+    get:
+      tags: [catalogue]
+      summary: GET /games/{slug}
+      security: []
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses: *standardResponses
+  /daily-challenge:
+    get:
+      tags: [catalogue]
+      summary: GET /daily-challenge
+      security: []
+      responses: *standardResponses
+  /leaderboards:
+    get:
+      tags: [catalogue]
+      summary: GET /leaderboards
+      security: []
+      responses: *standardResponses
+  /leaderboards/{game}:
+    get:
+      tags: [catalogue]
+      summary: GET /leaderboards/{game}
+      security: []
+      parameters:
+        - { name: game, in: path, required: true, schema: { type: string } }
+      responses: *standardResponses
+  /merchant:
+    get:
+      tags: [catalogue]
+      summary: GET /merchant
+      security: []
+      responses: *standardResponses
+  /games/{id}/preview:
+    post:
+      tags: [game session]
+      summary: POST /games/{id}/preview
+      security: [{ csrf: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties":
+                  {
+                    "difficulty":
+                      { "type": "integer", "minimum": 0, "maximum": 2 },
+                    "newAttempt": { "type": "boolean" },
+                  },
+                "required": ["difficulty"],
+              }
+      responses: *standardResponses
+  /sessions/{id}/progress:
+    post:
+      tags: [game session]
+      summary: POST /sessions/{id}/progress
+      security: [{ csrf: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties":
+                  {
+                    "state": {},
+                    "score":
+                      { "type": "integer", "minimum": 0, "maximum": 1400 },
+                  },
+                "required": [],
+              }
+      responses: *standardResponses
+  /sessions/{id}/pause:
+    post:
+      tags: [game session]
+      summary: POST /sessions/{id}/pause
+      security: [{ csrf: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties":
+                  {
+                    "state": {},
+                    "score":
+                      { "type": "integer", "minimum": 0, "maximum": 1400 },
+                  },
+                "required": [],
+              }
+      responses: *standardResponses
+  /sessions/{id}/resume:
+    post:
+      tags: [game session]
+      summary: POST /sessions/{id}/resume
+      security: [{ csrf: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties":
+                  {
+                    "state": {},
+                    "score":
+                      { "type": "integer", "minimum": 0, "maximum": 1400 },
+                  },
+                "required": [],
+              }
+      responses: *standardResponses
+  /sessions/{id}/complete:
+    post:
+      tags: [game session]
+      summary: POST /sessions/{id}/complete
+      security: [{ csrf: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties":
+                  {
+                    "state": {},
+                    "score":
+                      { "type": "integer", "minimum": 0, "maximum": 1400 },
+                  },
+                "required": [],
+              }
+      responses: *standardResponses
+  /sessions/{id}/exit:
+    post:
+      tags: [game session]
+      summary: POST /sessions/{id}/exit
+      security: [{ csrf: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties":
+                  {
+                    "state": {},
+                    "score":
+                      { "type": "integer", "minimum": 0, "maximum": 1400 },
+                  },
+                "required": [],
+              }
+      responses: *standardResponses
+  /sessions/{id}:
+    get:
+      tags: [game session]
+      summary: GET /sessions/{id}
+      security: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses: *standardResponses
+  /sessions/{id}/continue:
+    post:
+      tags: [game session]
+      summary: POST /sessions/{id}/continue
+      security: [{ session: [], csrf: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties":
+                  {
+                    "state": {},
+                    "score":
+                      { "type": "integer", "minimum": 0, "maximum": 1400 },
+                  },
+                "required": [],
+              }
+      responses: *standardResponses
+  /pricing/config:
+    get:
+      tags: [pricing and payments]
+      summary: GET /pricing/config
+      security: []
+      responses: *standardResponses
+  /pricing/quote:
+    post:
+      tags: [pricing and payments]
+      summary: POST /pricing/quote
+      security: [{ session: [], csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties":
+                  {
+                    "amount":
+                      {
+                        "type": "integer",
+                        "minimum": 500,
+                        "maximum": 50000,
+                        "multipleOf": 500,
+                      },
+                    "currency": { "type": "string", "enum": ["USD", "EUR"] },
+                  },
+                "required": ["amount", "currency"],
+              }
+      responses: *standardResponses
+  /purchase-authorizations:
+    post:
+      tags: [pricing and payments]
+      summary: POST /purchase-authorizations
+      security: [{ session: [], csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties":
+                  {
+                    "quoteId": { "type": "string", "format": "uuid" },
+                    "password":
+                      {
+                        "type": "string",
+                        "format": "password",
+                        "maxLength": 128,
+                      },
+                  },
+                "required": ["quoteId", "password"],
+              }
+      responses: *standardResponses
+  /payments/checkout:
+    post:
+      tags: [pricing and payments]
+      summary: POST /payments/checkout
+      security: [{ session: [], csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties":
+                  {
+                    "quoteId": { "type": "string", "format": "uuid" },
+                    "authorizationId": { "type": "string", "format": "uuid" },
+                    "accepted": { "const": true },
+                  },
+                "required": ["quoteId", "authorizationId", "accepted"],
+              }
+      responses: *standardResponses
+  /payments/mock/{id}:
+    post:
+      tags: [pricing and payments]
+      summary: POST /payments/mock/{id}
+      security: [{ session: [], csrf: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties":
+                  {
+                    "action":
+                      {
+                        "type": "string",
+                        "enum": ["approve", "decline", "cancel"],
+                      },
+                  },
+                "required": ["action"],
+              }
+      responses: *standardResponses
+  /pricing/quotes/{id}:
+    get:
+      tags: [pricing and payments]
+      summary: GET /pricing/quotes/{id}
+      security: [{ session: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses: *standardResponses
+  /payments/orders/{id}:
+    get:
+      tags: [pricing and payments]
+      summary: GET /payments/orders/{id}
+      security: [{ session: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses: *standardResponses
+  /payments/history:
+    get:
+      tags: [pricing and payments]
+      summary: GET /payments/history
+      security: [{ session: [] }]
+      responses: *standardResponses
+  /payments/receipts/{id}:
+    get:
+      tags: [pricing and payments]
+      summary: GET /payments/receipts/{id}
+      security: [{ session: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses: *standardResponses
+  /payments/webhooks/stripe:
+    post:
+      tags: [pricing and payments]
+      summary: POST /payments/webhooks/stripe
+      security: [{ stripe: [] }]
+      responses: *standardResponses
+  /wallet:
+    get:
+      tags: [account]
+      summary: GET /wallet
+      security: [{ session: [] }]
+      responses: *standardResponses
+  /wallet/ledger:
+    get:
+      tags: [account]
+      summary: GET /wallet/ledger
+      security: [{ session: [] }]
+      responses: *standardResponses
+  /users/me:
+    get:
+      tags: [account]
+      summary: GET /users/me
+      security: [{ session: [] }]
+      responses: *standardResponses
+    patch:
+      tags: [account]
+      summary: PATCH /users/me
+      security: [{ session: [], csrf: [] }]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties":
+                  {
+                    "name": { "type": "string" },
+                    "leaderboard": { "type": "boolean" },
+                  },
+                "required": [],
+              }
+      responses: *standardResponses
+  /users/me/history:
+    get:
+      tags: [account]
+      summary: GET /users/me/history
+      security: [{ session: [] }]
+      responses: *standardResponses
+  /users/me/favorites:
+    get:
+      tags: [account]
+      summary: GET /users/me/favorites
+      security: [{ session: [] }]
+      responses: *standardResponses
+    post:
+      tags: [account]
+      summary: POST /users/me/favorites
+      security: [{ session: [], csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties": { "game": { "type": "string" } },
+                "required": ["game"],
+              }
+      responses: *standardResponses
+  /users/me/achievements:
+    get:
+      tags: [account]
+      summary: GET /users/me/achievements
+      security: [{ session: [] }]
+      responses: *standardResponses
+  /users/me/sessions:
+    get:
+      tags: [account]
+      summary: GET /users/me/sessions
+      security: [{ session: [] }]
+      responses: *standardResponses
+  /purchase-controls:
+    get:
+      tags: [account]
+      summary: GET /purchase-controls
+      security: [{ session: [] }]
+      responses: *standardResponses
+    patch:
+      tags: [account]
+      summary: PATCH /purchase-controls
+      security: [{ session: [], csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties":
+                  {
+                    "purchasesEnabled": { "type": "boolean" },
+                    "perPurchase":
+                      {
+                        "type": "integer",
+                        "minimum": 500,
+                        "maximum": 10000000,
+                      },
+                    "dailyLimit":
+                      {
+                        "type": "integer",
+                        "minimum": 500,
+                        "maximum": 10000000,
+                      },
+                    "monthlyLimit":
+                      {
+                        "type": "integer",
+                        "minimum": 500,
+                        "maximum": 10000000,
+                      },
+                  },
+                "required":
+                  [
+                    "purchasesEnabled",
+                    "perPurchase",
+                    "dailyLimit",
+                    "monthlyLimit",
+                  ],
+              }
+      responses: *standardResponses
+  /users/me/signout-others:
+    post:
+      tags: [account]
+      summary: POST /users/me/signout-others
+      security: [{ session: [], csrf: [] }]
+      responses: *standardResponses
+  /users/me/data-export:
+    post:
+      tags: [account]
+      summary: POST /users/me/data-export
+      security: [{ session: [], csrf: [] }]
+      responses: *standardResponses
+  /users/me/favorites/{id}:
+    delete:
+      tags: [account]
+      summary: DELETE /users/me/favorites/{id}
+      security: [{ session: [], csrf: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses: *standardResponses
+  /family/profiles:
+    get:
+      tags: [family and support]
+      summary: GET /family/profiles
+      security: [{ session: [] }]
+      responses: *standardResponses
+    post:
+      tags: [family and support]
+      summary: POST /family/profiles
+      security: [{ session: [], csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties": { "name": { "type": "string" } },
+                "required": ["name"],
+              }
+      responses: *standardResponses
+  /refunds:
+    get:
+      tags: [family and support]
+      summary: GET /refunds
+      security: [{ session: [] }]
+      responses: *standardResponses
+    post:
+      tags: [family and support]
+      summary: POST /refunds
+      security: [{ session: [], csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties":
+                  {
+                    "orderId": { "type": "string", "format": "uuid" },
+                    "reason": { "type": "string" },
+                  },
+                "required": ["orderId", "reason"],
+              }
+      responses: *standardResponses
+  /refunds/{id}:
+    get:
+      tags: [family and support]
+      summary: GET /refunds/{id}
+      security: [{ session: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses: *standardResponses
+  /support/tickets:
+    get:
+      tags: [family and support]
+      summary: GET /support/tickets
+      security: [{ session: [] }]
+      responses: *standardResponses
+    post:
+      tags: [family and support]
+      summary: POST /support/tickets
+      security: [{ session: [], csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties":
+                  {
+                    "subject": { "type": "string" },
+                    "body": { "type": "string" },
+                  },
+                "required": ["subject", "body"],
+              }
+      responses: *standardResponses
+  /support/tickets/{id}:
+    get:
+      tags: [family and support]
+      summary: GET /support/tickets/{id}
+      security: [{ session: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses: *standardResponses
+  /family/profiles/{id}/enter:
+    post:
+      tags: [family and support]
+      summary: POST /family/profiles/{id}/enter
+      security: [{ session: [], csrf: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses: *standardResponses
+  /support/tickets/{id}/messages:
+    post:
+      tags: [family and support]
+      summary: POST /support/tickets/{id}/messages
+      security: [{ session: [], csrf: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties": { "body": { "type": "string" } },
+                "required": ["body"],
+              }
+      responses: *standardResponses
+  /family/profiles/{id}:
+    patch:
+      tags: [family and support]
+      summary: PATCH /family/profiles/{id}
+      security: [{ session: [], csrf: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties":
+                  {
+                    "name": { "type": "string" },
+                    "paidEnabled": { "type": "boolean" },
+                  },
+                "required": [],
+              }
+      responses: *standardResponses
+    delete:
+      tags: [family and support]
+      summary: DELETE /family/profiles/{id}
+      security: [{ session: [], csrf: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses: *standardResponses
+  /admin/overview:
+    get:
+      tags: [administration]
+      summary: GET /admin/overview
+      security: [{ session: [] }]
+      responses: *standardResponses
+  /admin/users:
+    get:
+      tags: [administration]
+      summary: GET /admin/users
+      security: [{ session: [] }]
+      responses: *standardResponses
+  /admin/games:
+    get:
+      tags: [administration]
+      summary: GET /admin/games
+      security: [{ session: [] }]
+      responses: *standardResponses
+  /admin/game-sessions:
+    get:
+      tags: [administration]
+      summary: GET /admin/game-sessions
+      security: [{ session: [] }]
+      responses: *standardResponses
+  /admin/credit-pricing:
+    get:
+      tags: [administration]
+      summary: GET /admin/credit-pricing
+      security: [{ session: [] }]
+      responses: *standardResponses
+  /admin/wallets:
+    get:
+      tags: [administration]
+      summary: GET /admin/wallets
+      security: [{ session: [] }]
+      responses: *standardResponses
+  /admin/payments:
+    get:
+      tags: [administration]
+      summary: GET /admin/payments
+      security: [{ session: [] }]
+      responses: *standardResponses
+  /admin/refunds:
+    get:
+      tags: [administration]
+      summary: GET /admin/refunds
+      security: [{ session: [] }]
+      responses: *standardResponses
+  /admin/disputes:
+    get:
+      tags: [administration]
+      summary: GET /admin/disputes
+      security: [{ session: [] }]
+      responses: *standardResponses
+  /admin/risk:
+    get:
+      tags: [administration]
+      summary: GET /admin/risk
+      security: [{ session: [] }]
+      responses: *standardResponses
+  /admin/support:
+    get:
+      tags: [administration]
+      summary: GET /admin/support
+      security: [{ session: [] }]
+      responses: *standardResponses
+  /admin/content:
+    get:
+      tags: [administration]
+      summary: GET /admin/content
+      security: [{ session: [] }]
+      responses: *standardResponses
+  /admin/legal:
+    get:
+      tags: [administration]
+      summary: GET /admin/legal
+      security: [{ session: [] }]
+      responses: *standardResponses
+  /admin/settings:
+    get:
+      tags: [administration]
+      summary: GET /admin/settings
+      security: [{ session: [] }]
+      responses: *standardResponses
+  /admin/audit-logs:
+    get:
+      tags: [administration]
+      summary: GET /admin/audit-logs
+      security: [{ session: [] }]
+      responses: *standardResponses
+  /admin/reports:
+    get:
+      tags: [administration]
+      summary: GET /admin/reports
+      security: [{ session: [] }]
+      responses: *standardResponses
+  /admin/users/{id}:
+    patch:
+      tags: [administration]
+      summary: PATCH /admin/users/{id}
+      security: [{ session: [], csrf: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties": { "suspended": { "type": "boolean" } },
+                "required": ["suspended"],
+              }
+      responses: *standardResponses
+  /admin/support/{id}:
+    post:
+      tags: [administration]
+      summary: POST /admin/support/{id}
+      security: [{ session: [], csrf: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties":
+                  {
+                    "body": { "type": "string" },
+                    "close": { "type": "boolean" },
+                  },
+                "required": ["body"],
+              }
+      responses: *standardResponses
+  /admin/refunds/{id}:
+    post:
+      tags: [administration]
+      summary: POST /admin/refunds/{id}
+      security: [{ session: [], csrf: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              {
+                "type": "object",
+                "properties":
+                  {
+                    "action":
+                      { "type": "string", "enum": ["approve", "reject"] },
+                  },
+                "required": ["action"],
+              }
+      responses: *standardResponses

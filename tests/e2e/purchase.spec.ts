@@ -1,0 +1,153 @@
+import { expect, test } from "@playwright/test";
+import { PrismaClient } from "@prisma/client";
+import { randomBytes, createHash } from "node:crypto";
+import { spawn, type ChildProcess } from "node:child_process";
+import { setTimeout as delay } from "node:timers/promises";
+import { previewMs } from "@percepto/shared";
+const database = process.env.PERCEPTO_TEST_DATABASE_URL;
+const email = "browser-" + randomBytes(9).toString("hex") + "@percepto.test";
+const password = randomBytes(22).toString("hex");
+let service: ChildProcess | undefined;
+let db: PrismaClient | undefined;
+let address: string;
+test.describe("MongoDB-backed browser checkout", () => {
+  test.skip(
+    !database,
+    "A dedicated percepto_test MongoDB database is required.",
+  );
+  test.beforeAll(async ({}, info) => {
+    if (!/percepto_test(?:\?|$)/.test(database ?? ""))
+      throw new Error("Use a dedicated percepto_test database.");
+    const port = 54620 + info.parallelIndex;
+    address = "http://127.0.0.1:" + port;
+    db = new PrismaClient({ datasourceUrl: database });
+    service = spawn(process.execPath, ["backend/dist/server.mjs"], {
+      env: {
+        ...process.env,
+        NODE_ENV: "test",
+        PAYMENT_PROVIDER: "mock",
+        DATABASE_URL: database,
+        APP_ORIGIN: address,
+        PORT: String(port),
+        HOST: "127.0.0.1",
+      },
+      stdio: ["ignore", "ignore", "inherit"],
+    });
+    for (let i = 0; i < 100; i++) {
+      if (service.exitCode !== null)
+        throw new Error("The Braincepto API stopped before becoming ready.");
+      try {
+        if ((await fetch(address + "/api/ready")).ok) return;
+      } catch {
+        /* Wait for Express to bind. */
+      }
+      await delay(150);
+    }
+    throw new Error("The production bundle did not become ready.");
+  });
+  test.afterAll(async () => {
+    service?.kill();
+    await db?.$disconnect();
+  });
+  test("registers and buys in USD and EUR through the browser", async ({
+    page,
+  }, info) => {
+    test.setTimeout(previewMs + 60000);
+    const addressEmail = info.project.name + "-" + email;
+    await page.goto(address + "/register");
+    await page.getByLabel("Display name").fill("Browser QA");
+    await page.getByLabel("Email address").fill(addressEmail);
+    await page.getByLabel("Password", { exact: true }).fill(password);
+    await page.getByRole("checkbox", { name: /at least 15/ }).check();
+    await page.getByRole("checkbox", { name: /18 or older/ }).check();
+    await page.getByRole("checkbox", { name: /I accept the Terms/ }).check();
+    await page.getByRole("button", { name: "Create your account" }).click();
+    await expect(page.getByRole("status")).toContainText(
+      "Your account is ready",
+    );
+    const user = await db!.user.findUniqueOrThrow({
+      where: { email: addressEmail },
+    });
+    expect(await db!.token.count({ where: { userId: user.id } })).toBe(0);
+    const token = randomBytes(32).toString("base64url");
+    await db!.token.create({
+      data: {
+        id: createHash("sha256").update(token).digest("hex"),
+        userId: user.id,
+        purpose: "verify-email",
+        expiresAt: new Date(Date.now() + 60000),
+      },
+    });
+    await page.goto(address + "/verify-email?token=" + token);
+    await page.getByRole("button", { name: "Verify your email" }).click();
+    await expect(page.getByRole("status")).toContainText(
+      "Your email is verified.",
+    );
+    await page.goto(address + "/login");
+    await page.getByLabel("Email address").fill(addressEmail);
+    await page.getByLabel("Password", { exact: true }).fill(password);
+    await page.getByRole("button", { name: "Log in", exact: true }).click();
+    await expect(
+      page.getByRole("heading", { name: "Welcome, Browser QA" }),
+    ).toBeVisible();
+    await page
+      .getByRole("link", { name: "Purchase controls", exact: true })
+      .click();
+    await page
+      .getByRole("checkbox", { name: "Allow Gaming Credit purchases" })
+      .check();
+    await page.getByRole("button", { name: "Save purchase controls" }).click();
+    await expect(page.getByRole("status")).toHaveText("Saved.");
+    for (const [currency, amount] of [
+      ["USD", "$5.00"],
+      ["EUR", "€5.00"],
+    ]) {
+      await page.goto(address + "/credits");
+      await page.getByRole("button", { name: currency, exact: true }).click();
+      const slider = page.getByRole("slider", { name: "Purchase amount" });
+      await slider.focus();
+      await slider.press("Home");
+      await page.getByRole("link", { name: "Continue to checkout" }).click();
+      await page.getByRole("button", { name: "Get checkout quote" }).click();
+      await page.getByLabel("Confirm your password").fill(password);
+      await page
+        .getByRole("checkbox", { name: /I accept the Terms and Refund Policy/ })
+        .check();
+      await page.getByRole("button", { name: "Open test checkout" }).click();
+      await page.getByRole("button", { name: "Run test payment" }).click();
+      await expect(
+        page.getByRole("heading", { name: "Payment confirmed" }),
+      ).toBeVisible();
+      await page.getByRole("link", { name: "View receipt" }).click();
+      await expect(
+        page.getByText("Total " + amount, { exact: true }),
+      ).toBeVisible();
+    }
+    await page.goto(address + "/dashboard/wallet");
+    await expect(
+      page.getByRole("heading", { name: "1,000 Gaming Credits" }),
+    ).toBeVisible();
+    await page.goto(address + "/games/water-works");
+    await page.getByRole("button", { name: "Start game" }).click();
+    await expect(
+      page.getByRole("button", { name: "Pause", exact: true }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Pause", exact: true }).click();
+    await expect(
+      page.getByRole("button", { name: "Resume", exact: true }),
+    ).toBeVisible();
+    await page.reload();
+    await page.getByRole("button", { name: "Resume", exact: true }).click();
+    await expect(
+      page.getByRole("heading", {
+        name: "Your complimentary preview has ended.",
+      }),
+    ).toBeVisible({ timeout: previewMs + 7000 });
+    await page.getByRole("button", { name: "Continue for 25 Credits" }).click();
+    await expect(page.getByText("Paid session", { exact: true })).toBeVisible();
+    await page.goto(address + "/dashboard/wallet");
+    await expect(
+      page.getByRole("heading", { name: "975 Gaming Credits" }),
+    ).toBeVisible();
+  });
+});

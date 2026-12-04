@@ -1,0 +1,42 @@
+{
+  "name": "braincepto",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "frontend",
+    "backend",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node scripts/local-dev.mjs",
+    "dev:web": "npm run dev -w @percepto/web",
+    "build": "npm run build --workspaces --if-present",
+    "start": "npm run start -w @percepto/api",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint frontend backend packages tests",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:e2e": "npm run build && playwright test",
+    "db:generate": "npm run db:generate -w @percepto/api",
+    "db:local": "node scripts/local-dev.mjs --database-only",
+    "db:seed": "npm run db:seed -w @percepto/api",
+    "db:push": "npm run db:push -w @percepto/api",
+    "db:check": "npm run db:check -w @percepto/api"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@types/node": "^24.0.0",
+    "@types/supertest": "^6.0.3",
+    "concurrently": "^9.2.0",
+    "eslint": "^9.37.0",
+    "mongodb-memory-server-core": "11.4.0",
+    "prettier": "^3.6.0",
+    "supertest": "^7.1.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.46.0",
+    "vitest": "^3.2.4"
+  }
+}

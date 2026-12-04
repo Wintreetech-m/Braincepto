@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: percepto
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/ready
+    dockerCommand: sh -c 'npm run db:push && exec npm start'
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: PERCEPTO_MANAGED_MONGO
+        value: "0"
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: PAYMENT_PROVIDER
+        value: disabled
