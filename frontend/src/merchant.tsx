@@ -43,7 +43,7 @@ export function MerchantDetails() {
   if (!provided.length) return null;
 
   return (
-    <dl className="credit-rules merchant-details">
+    <dl className="point-rules merchant-details">
       {provided.map(([key, label]) => (
         <div key={key}>
           <dt>{label}</dt>

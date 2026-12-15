@@ -33,7 +33,6 @@ import {
   Trophy,
   UserCircle,
   UserPlus,
-  Wallet,
   X,
 } from "lucide-react";
 import {
@@ -118,7 +117,7 @@ const nav = [
   ["Home", "/"],
   ["Games", "/games"],
   ["How to play", "/how-to-play"],
-  ["Pricing", "/credits"],
+  ["Get Points", "/points"],
   ["About", "/about"],
 ];
 export function Brand() {
@@ -259,9 +258,9 @@ function Header({
             <>
               <Link
                 className="header-icon header-optional"
-                to="/dashboard/wallet"
-                aria-label={`Wallet, ${user.credits.toLocaleString()} Gaming Credits`}
-                title={`${user.credits.toLocaleString()} Gaming Credits`}
+                to="/dashboard/point-box"
+                aria-label={`Point Box, ${user.credits.toLocaleString()} Points`}
+                title={`${user.credits.toLocaleString()} Points`}
               >
                 <Coins aria-hidden="true" />
               </Link>
@@ -280,7 +279,7 @@ function Header({
                 <div className="profile-menu">
                   {[
                     ["My Dashboard", ""],
-                    ["My Wallet", "/wallet"],
+                    ["My Point Box", "/point-box"],
                     ["Transaction History", "/transactions"],
                     ["Account Settings", "/settings"],
                   ].map(([name, path]) => (
@@ -413,9 +412,9 @@ function ArcadeRail({ open }: { open: boolean }) {
       })}
       <div className="rail-secondary">
         {!data?.child && (
-          <NavLink to="/credits">
-            <Wallet size={18} aria-hidden="true" />
-            Pricing
+          <NavLink to="/points">
+            <Coins size={18} aria-hidden="true" />
+            Get Points
           </NavLink>
         )}
         <NavLink to="/how-to-play">
@@ -495,12 +494,13 @@ function Footer({ showCookieSettings }: { showCookieSettings: () => void }) {
     ],
     [
       "Account",
-      Wallet,
+      Coins,
       [
         ["Log in", "/login"],
         ["Register", "/register"],
         ["Dashboard", "/dashboard"],
-        ["Gaming Credits", "/credits"],
+        ["Point Box", "/dashboard/point-box"],
+        ["Get Points", "/points"],
         ["Transactions", "/dashboard/transactions"],
       ],
     ],
@@ -670,7 +670,9 @@ export function Card({ game, cover = false }: { game: Game; cover?: boolean }) {
 }
 export function Slider({ compact = false }: { compact?: boolean }) {
   const { amount, currency, setAmount, setCurrency } = useStore(),
-    calculated = quote(amount, currency);
+    calculated = quote(amount, currency),
+    points = calculated.credits.toLocaleString(),
+    price = money(amount, currency);
   const config = useQuery({
     queryKey: ["pricing-config"],
     queryFn: () => api<{ available: boolean }>("/pricing/config"),
@@ -679,16 +681,16 @@ export function Slider({ compact = false }: { compact?: boolean }) {
   return (
     <section
       className={"slider-panel " + (compact ? "compact" : "")}
-      aria-label="Gaming Credits calculator"
+      aria-label="Point package calculator"
     >
-      <h2>Estimate your credits</h2>
+      <h2>Choose a point package</h2>
       <p className="calculator-help">
         Choose a currency and set your purchase amount.
       </p>
       <div className="slider-top">
-        <div>
-          <span className="muted">Purchase amount</span>
-          <strong>{money(amount, currency)}</strong>
+        <div className="slider-points">
+          <span className="muted">Points</span>
+          <strong>{points}</strong>
         </div>
         <div className="switch" aria-label="Currency">
           {currencies.map((c) => (
@@ -713,7 +715,7 @@ export function Slider({ compact = false }: { compact?: boolean }) {
         step={pricing.step}
         value={amount}
         onChange={(e) => setAmount(Number(e.target.value))}
-        aria-valuetext={money(amount, currency)}
+        aria-valuetext={`${points} points for ${price}`}
       />
       <div className="range-labels">
         <span>{money(pricing.min, currency)}</span>
@@ -722,8 +724,8 @@ export function Slider({ compact = false }: { compact?: boolean }) {
       <div className="price-stats" aria-live="polite">
         <div>
           <Coins size={20} />
-          <strong>{calculated.credits.toLocaleString()}</strong>
-          <span>Gaming Credits</span>
+          <strong>{price}</strong>
+          <span>Purchase price</span>
         </div>
         <div>
           <Play size={20} />
@@ -732,19 +734,19 @@ export function Slider({ compact = false }: { compact?: boolean }) {
         </div>
       </div>
       <p className="calculator-help">
-        1 {currency} adds 100 Gaming Credits. Each paid attempt uses{" "}
-        {creditsPerGame} credits.
+        1 {currency} adds 100 Points. Each paid attempt uses {creditsPerGame}{" "}
+        points.
       </p>
       {!compact && config.data?.available === false ? (
         <p className="checkout-unavailable" role="status">
-          Credit purchases are currently unavailable.
+          Point purchases are currently unavailable.
         </p>
       ) : (
         <Link
           className="primary"
           to={
             compact
-              ? "/credits"
+              ? "/points"
               : "/checkout?amount=" + amount + "&currency=" + currency
           }
         >
@@ -760,24 +762,24 @@ export const faqs = [
     `Start an eligible game to try up to ${previewSeconds} seconds of play. The timer starts when you begin the game and stops when you pause. When time is up, you can return to the catalogue or choose to continue if you’re eligible.`,
   ],
   [
-    "What are Gaming Credits?",
-    "Gaming Credits are prepaid and can be used for Braincepto game sessions. You spend 25 credits by confirming a paid attempt from the game screen. Each paid attempt lasts up to 10 minutes.",
+    "What are points?",
+    "You can purchase points to use for Braincepto game sessions. You spend 25 points by confirming a paid attempt from the game screen. Each paid attempt lasts up to 10 minutes.",
   ],
   [
-    "Can I choose how many credits to buy?",
-    "Use the calculator to choose 5 to 500 USD or EUR in increments of 5. Each currency unit adds 100 Gaming Credits to the same wallet. For example, $5 or €5 adds 500 credits, enough for 20 paid attempts.",
+    "Can I choose how many points to buy?",
+    "Use the calculator to choose 5 to 500 USD or EUR in increments of 5. Each currency unit adds 100 Points to the same Point Box. For example, $5 or €5 adds 500 points, enough for 20 paid attempts.",
   ],
   [
     "How do purchases and receipts work?",
-    "Purchases require a verified adult account with purchases enabled. Review your quote, confirm your password, and approve the checkout. After payment is confirmed, the wallet shows the credits and Transactions shows the receipt.",
+    "Purchases require a verified adult account with purchases enabled. Review your quote, confirm your password, and approve the checkout. After payment is confirmed, the Point Box shows the points and Transactions shows the receipt.",
   ],
   [
     "Will I be charged automatically?",
-    "Credit purchases are one-time. Continuing a game requires a separate confirmation to use credits already in your wallet. You choose when to buy more.",
+    "Point purchases are one-time. Continuing a game requires a separate confirmation to use points already in your Point Box. You choose when to buy more.",
   ],
   [
     "Can younger players use Braincepto?",
-    "A parent or guardian can create and manage a child profile. A child profile cannot purchase Gaming Credits.",
+    "A parent or guardian can create and manage a child profile. A child profile cannot purchase Points.",
   ],
   [
     "Do I need to download anything?",
@@ -892,7 +894,7 @@ function Home() {
             </h1>
             <p className="hero-description">
               {games.length} original puzzle games. Try an eligible game for{" "}
-              {previewSeconds} seconds before spending any credits.
+              {previewSeconds} seconds before spending any points.
             </p>
             <div className="actions">
               <Link className="primary" to="/games">
@@ -1011,17 +1013,17 @@ function Home() {
           aria-labelledby="home-pricing"
         >
           <div>
-            <h2 id="home-pricing">A single wallet for every game</h2>
+            <h2 id="home-pricing">Points for every Braincepto game</h2>
             <p className="lead">
-              Buy Gaming Credits in USD or EUR and use them across the Braincepto
+              Purchase points in USD or EUR and use them across the Braincepto
               catalogue. You choose the amount to add and confirm each game
               deduction separately.
             </p>
             <p className="pricing-example">
-              For example, $5 or €5 adds 500 credits, which covers 20 paid
-              attempts at 25 credits each.
+              For example, $5 or €5 adds 500 points, which covers 20 paid
+              attempts at 25 points each.
             </p>
-            <Link className="text-link" to="/credits">
+            <Link className="text-link" to="/points">
               Learn about pricing and checkout
             </Link>
           </div>
@@ -1186,7 +1188,7 @@ function GameRoute() {
     <Navigate to="/404" replace />
   );
 }
-function Credits() {
+function Points() {
   const { data } = useMe();
   if (data?.child) return <Navigate to="/access-denied" replace />;
 
@@ -1195,21 +1197,20 @@ function Credits() {
       <section className="pricing-intro split" aria-labelledby="pricing-title">
         <div>
           <p className="eyebrow">
-            <Wallet size={17} aria-hidden="true" /> Pricing
+            <Coins size={17} aria-hidden="true" /> Point Packages
           </p>
-          <h1 id="pricing-title">Gaming Credits</h1>
+          <h1 id="pricing-title">Get Points</h1>
           <p className="lead">
-            Add credits to one wallet and use them for any Braincepto game. Choose
-            USD or EUR and pay once for the amount you select.
+            Choose a point package in USD or EUR to use in any Braincepto game.
           </p>
-          <dl className="credit-rules">
+          <dl className="point-rules">
             <div>
               <dt>Conversion rate</dt>
-              <dd>1 USD or 1 EUR adds 100 credits</dd>
+              <dd>1 USD or 1 EUR adds 100 points</dd>
             </div>
             <div>
               <dt>Paid attempt</dt>
-              <dd>{creditsPerGame} credits for up to 10 minutes</dd>
+              <dd>{creditsPerGame} points for up to 10 minutes</dd>
             </div>
             <div>
               <dt>Purchase range</dt>
@@ -1240,20 +1241,20 @@ function Credits() {
           <li>
             <h3>Review your quote</h3>
             <p>
-              Choose your currency and amount. At checkout, review the credits,
+              Choose your currency and amount. At checkout, review the points,
               tax, and final total before confirming your password.
             </p>
           </li>
           <li>
-            <h3>Check your wallet</h3>
+            <h3>Check your Point Box</h3>
             <p>
-              Once payment is confirmed, the credits appear in your wallet. Open
-              Transactions for the receipt or use your balance in a game.
+              Once payment is confirmed, the points appear in your Point Box.
+              Open Transactions for the receipt or use your points in a game.
             </p>
           </li>
         </ol>
-        <Link className="text-link" to="/gaming-credit-policy">
-          Read the Gaming Credit Policy
+        <Link className="text-link" to="/gaming-points-policy">
+          Read the Gaming Points Policy
         </Link>
       </section>
       <section className="section" aria-labelledby="pricing-faq">
@@ -1431,11 +1432,23 @@ export function App() {
                   <Route path="games/:slug" element={<GameRoute />} />
                   <Route path="game-guides" element={<GuideDirectory />} />
                   <Route path="game-guides/:slug" element={<GameGuidePage />} />
-                  <Route path="credits" element={<Credits />} />
-                  <Route
-                    path="pricing"
-                    element={<Navigate to="/credits" replace />}
-                  />
+                  <Route path="points" element={<Points />} />
+                  {[
+                    ["credits", "/points"],
+                    ["pricing", "/points"],
+                    ["wallet", "/dashboard/point-box"],
+                    ["dashboard/wallet", "/dashboard/point-box"],
+                    ["admin/credit-pricing", "/admin/point-packages"],
+                    ["admin/wallets", "/admin/point-box-management"],
+                    ["admin/payments", "/admin/points-transactions"],
+                    ["gaming-credit-policy", "/gaming-points-policy"],
+                  ].map(([path, to]) => (
+                    <Route
+                      key={path}
+                      path={path}
+                      element={<Navigate to={to} replace />}
+                    />
+                  ))}
                   <Route path="daily-challenge" element={<Challenge />} />
                   <Route path="leaderboard" element={<Leaderboard />} />
                   <Route path="parent-mode" element={<ParentMode />} />
@@ -1457,7 +1470,10 @@ export function App() {
                     />
                   ))}
                   <Route path="dashboard/*" element={<AccountPage />} />
-                  <Route path="admin/login" element={<AuthPage mode="admin" />} />
+                  <Route
+                    path="admin/login"
+                    element={<AuthPage mode="admin" />}
+                  />
                   <Route path="admin/*" element={<AdminPage />} />
                   <Route path=":page" element={<InfoPage />} />
                   <Route path="*" element={<Navigate to="/404" replace />} />

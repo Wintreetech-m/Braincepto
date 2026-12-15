@@ -319,8 +319,8 @@ export function PlayPage({ game }: { game: Game }) {
                         />
                       </label>
                       <p>
-                        Authorize this attempt using {creditsPerGame} Gaming
-                        Credits from your wallet.
+                        Authorize this attempt using {creditsPerGame} points
+                        from your Point Box.
                       </p>
                       <button className="secondary" disabled={busy}>
                         Authorize gameplay
@@ -331,32 +331,31 @@ export function PlayPage({ game }: { game: Game }) {
               ) : (
                 <>
                   <p>
-                    Continue this attempt for {creditsPerGame} Gaming Credits.
-                    A paid attempt lasts up to {paidMs / 60000} minutes.
+                    Continue this attempt for {creditsPerGame} points. A paid
+                    attempt lasts up to {paidMs / 60000} minutes.
                   </p>
                   {data?.user ? (
                     <>
                       <p>
-                        Available: {data.user.credits.toLocaleString()} Gaming
-                        Credits
+                        Available Points · {data.user.credits.toLocaleString()}
                         {data.user.credits >= creditsPerGame
                           ? " · After deduction: " +
-                            (data.user.credits - creditsPerGame).toLocaleString()
+                            (
+                              data.user.credits - creditsPerGame
+                            ).toLocaleString()
                           : ""}
                       </p>
                       <div className="actions">
                         <button
                           className="primary"
-                          disabled={
-                            busy || data.user.credits < creditsPerGame
-                          }
+                          disabled={busy || data.user.credits < creditsPerGame}
                           onClick={() => void transition("continue")}
                         >
-                          Continue for {creditsPerGame} Credits
+                          Continue for {creditsPerGame} Points
                         </button>
                         {data.user.credits < creditsPerGame && (
-                          <Link className="secondary" to="/credits">
-                            Buy Credits
+                          <Link className="secondary" to="/points">
+                            Get Points
                           </Link>
                         )}
                       </div>
@@ -410,8 +409,8 @@ export function PlayPage({ game }: { game: Game }) {
           <GameInstructions game={game} />
           {!child && (
             <p className="muted">
-              {previewSeconds}-second eligible preview · {creditsPerGame} Gaming
-              Credits per paid attempt.
+              {previewSeconds}-second eligible preview · {creditsPerGame} points
+              per paid attempt.
             </p>
           )}
           {personal.data?.find((r) => r.game === game.slug) && (

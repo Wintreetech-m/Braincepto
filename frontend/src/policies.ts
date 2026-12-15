@@ -15,19 +15,19 @@ export const legal = [
     parts: [
       [
         "What Braincepto provides",
-        `Braincepto offers ${games.length} browser-based puzzle games and video guides. An eligible preview gives you ${previewSeconds} seconds of play. A paid attempt costs ${creditsPerGame} Gaming Credits and lasts up to ${paidMinutes} minutes.`,
+        `Braincepto offers ${games.length} browser-based puzzle games and video guides. An eligible preview gives you ${previewSeconds} seconds of play. A paid attempt costs ${creditsPerGame} points and lasts up to ${paidMinutes} minutes.`,
       ],
       [
         "Accounts and family profiles",
-        "You must be at least 15 to create your own account. Keep your credentials private, use an email address you can access and contact support if someone uses your account without permission. An adult can set up and manage profiles for younger players. Buying credits requires a verified adult account with purchase controls enabled.",
+        "You must be at least 15 to create your own account. Keep your credentials private, use an email address you can access and contact support if someone uses your account without permission. An adult can set up and manage profiles for younger players. Buying points requires a verified adult account with purchase controls enabled.",
       ],
       [
         "One-time purchases",
-        "Before you confirm, review the number of credits, the currency, the final price and any applicable tax. Each order is a one-time purchase. Test checkout simulates a payment. Real-money card payments are currently unavailable.",
+        "Before you confirm, review the number of points, the currency, the final price and any applicable tax. Each order is a one-time purchase. Test checkout simulates a payment. Real-money card payments are currently unavailable.",
       ],
       [
         "Using the arcade",
-        "Play for personal entertainment and follow the Acceptable Use Policy. Contact support if an error affects your account, credits or access to a game.",
+        "Play for personal entertainment and follow the Acceptable Use Policy. Contact support if an error affects your account, points or access to a game.",
       ],
       [
         "Technical requirements and interruption",
@@ -59,11 +59,11 @@ export const legal = [
       ],
       [
         "Information we handle",
-        "When you register, we receive your display name, email address, age eligibility declarations and acceptance of the policies. We store a password hash for sign-in. We keep sign-in sessions, game progress and scores, child profile names you provide, wallet and order records, refund requests, preferences and support messages. Requests also generate technical information such as cookie identifiers and request logs.",
+        "When you register, we receive your display name, email address, age eligibility declarations and acceptance of the policies. We store a password hash for sign-in. We keep sign-in sessions, game progress and scores, child profile names you provide, Point Box and order records, refund requests, preferences and support messages. Requests also generate technical information such as cookie identifiers and request logs.",
       ],
       [
         "Why we use it and our legal bases",
-        "We use information necessary to provide your account, games, wallet and orders to perform our agreement with you. We rely on legitimate interests to secure the service, prevent misuse and investigate faults. We keep records as required by applicable accounting, consumer protection and other legal obligations. If you opt in to a leaderboard, your display name and qualifying score can appear publicly. You can turn off leaderboard participation in your account settings.",
+        "We use information necessary to provide your account, games, Point Box and orders to perform our agreement with you. We rely on legitimate interests to secure the service, prevent misuse and investigate faults. We keep records as required by applicable accounting, consumer protection and other legal obligations. If you opt in to a leaderboard, your display name and qualifying score can appear publicly. You can turn off leaderboard participation in your account settings.",
       ],
       [
         "Service providers and payments",
@@ -98,11 +98,11 @@ export const legal = [
       ],
       [
         "How refunds are handled",
-        "We review the order, wallet activity and the reason for your request. For a routine reversal, the wallet needs enough credits to reverse the purchase. If credits have been spent, contact support so we can review your request and any statutory remedy. An approved card refund goes to the original method in the original currency. Your payment provider determines when the refund appears on your statement.",
+        "We review the order, Point Box activity and the reason for your request. For a routine reversal, enough points must remain in your Point Box to reverse the purchase. If points have been spent, contact support so we can review your request and any statutory remedy. An approved card refund goes to the original method in the original currency. Your payment provider determines when the refund appears on your statement.",
       ],
       [
         "Statutory withdrawal",
-        "Where a statutory right of withdrawal applies to your online purchase, the usual EU withdrawal period is 14 days from the day the digital contract is concluded. To exercise that right, send a clear statement before the deadline using the email or postal address above. For example, write “I am withdrawing from my purchase of Gaming Credits” and include your name, order reference and purchase date. Exceptions for early delivery of digital content apply only when the legal conditions are met.",
+        "Where a statutory right of withdrawal applies to your online purchase, the usual EU withdrawal period is 14 days from the day the digital contract is concluded. To exercise that right, send a clear statement before the deadline using the email or postal address above. For example, write “I am withdrawing from my purchase of points” and include your name, order reference and purchase date. Exceptions for early delivery of digital content apply only when the legal conditions are met.",
         {
           label: "Estonian Law of Obligations Act",
           href: "https://www.riigiteataja.ee/en/eli/ee/506112013011/consolide/current",
@@ -110,7 +110,7 @@ export const legal = [
       ],
       [
         "Missing delivery, errors and unresolved complaints",
-        "Contact support if credits were charged twice, failed to arrive, or could not be used because the service did not work as agreed. Statutory rights to a remedy continue to apply. If a written complaint does not resolve an eligible dispute, you can contact Estonia’s Consumer Disputes Committee.",
+        "Contact support if points were charged twice, failed to arrive, or could not be used because the service did not work as agreed. Statutory rights to a remedy continue to apply. If a written complaint does not resolve an eligible dispute, you can contact Estonia’s Consumer Disputes Committee.",
         {
           label: "Submit a consumer dispute",
           href: "https://www.ttja.ee/en/submission-statement",
@@ -118,30 +118,30 @@ export const legal = [
       ],
       [
         "Test order refunds",
-        "A test refund updates the test wallet and order record. Test checkout does not charge a payment method or transfer money.",
+        "A test refund updates the test Point Box and order record. Test checkout does not charge a payment method or transfer money.",
       ],
     ],
   },
   {
     slug: "digital-delivery-policy",
     title: "Digital Delivery Policy",
-    summary: "When credits arrive and where to find your order record.",
+    summary: "When points arrive and where to find your order record.",
     parts: [
       [
         "What you receive",
-        "Gaming Credits are delivered to the Braincepto account that placed the order. Delivery is digital, in a single wallet credit for each confirmed order.",
+        "Points are delivered to the Braincepto account that placed the order. Delivery is digital, with one entry in Points History for each confirmed order.",
       ],
       [
-        "When the credits arrive",
-        "Credits are added after Braincepto receives and verifies payment confirmation. If the order is still pending, check Transactions for its current status. When it shows as paid, check Wallet for the balance and Transactions for the receipt.",
+        "When the points arrive",
+        "Points are added after Braincepto receives and verifies payment confirmation. If the order is still pending, check Transactions for its current status. When it shows as paid, check Point Box for available points and Transactions for the receipt.",
       ],
       [
         "If delivery is delayed",
-        "If an order shows as paid but the credits are missing, send support the order reference and the amount and currency shown in Transactions. Keep the receipt if you have one. If a delivery problem cannot be resolved, see the Refund and Cancellation Policy for next steps and the remedies that may apply.",
+        "If an order shows as paid but the points are missing, send support the order reference and the amount and currency shown in Transactions. Keep the receipt if you have one. If a delivery problem cannot be resolved, see the Refund and Cancellation Policy for next steps and the remedies that may apply.",
       ],
       [
         "Access after delivery",
-        "Sign in to the account that placed the order and open Wallet to check the balance. Credits are available online and can be used to confirm game attempts from that account. The order does not include a shipment, a downloadable license key or access to another account.",
+        "Sign in to the account that placed the order and open Point Box to see your available points. Points are available online and can be used to confirm game attempts from that account. The order does not include a shipment, a downloadable license key or access to another account.",
       ],
     ],
   },
@@ -152,11 +152,11 @@ export const legal = [
     parts: [
       [
         "Checkout availability",
-        "Real-money card payments are currently unavailable. Where test checkout is available, approval adds test credits only.",
+        "Real-money card payments are currently unavailable. Where test checkout is available, approval adds test points only.",
       ],
       [
         "Currency and total",
-        "Choose USD or EUR when requesting a quote. Before you confirm, the order summary shows the credit amount, the selected currency, the base price, any applicable tax and the final total. The quote also shows its expiry time.",
+        "Choose USD or EUR when requesting a quote. Before you confirm, the order summary shows the number of points, the selected currency, the base price, any applicable tax and the final total. The quote also shows its expiry time.",
       ],
       [
         "Purchase authorization",
@@ -187,7 +187,7 @@ export const legal = [
       ],
       [
         "Browser storage",
-        "Session storage keeps game session references for reopening an attempt in the same tab. Local storage remembers your cookie choice in this browser until you remove the stored preference. Your wallet and order history are stored with your account.",
+        "Session storage keeps game session references for reopening an attempt in the same tab. Local storage remembers your cookie choice in this browser until you remove the stored preference. Your Point Box and order history are stored with your account.",
       ],
       [
         "Your cookie choice",
@@ -196,21 +196,21 @@ export const legal = [
     ],
   },
   {
-    slug: "gaming-credit-policy",
-    title: "Gaming Credit Policy",
-    summary: "How credits are added, spent and adjusted.",
+    slug: "gaming-points-policy",
+    title: "Gaming Points Policy",
+    summary: "How points are added, spent and adjusted.",
     parts: [
       [
-        "Your wallet",
-        "Gaming Credits are used for gameplay in Braincepto. They cannot be transferred, resold or withdrawn as cash. Purchases in USD or EUR add credits to the same wallet at a rate of 100 Gaming Credits per currency unit.",
+        "Your Point Box",
+        "Points are used for gameplay in Braincepto. They cannot be transferred, resold or withdrawn as cash. Purchases in USD or EUR add points to the same Point Box at a rate of 100 points per currency unit.",
       ],
       [
-        "Spending credits",
-        `A paid game attempt costs ${creditsPerGame} credits and lasts up to ${paidMinutes} minutes. The game screen asks you to confirm the deduction before continuing. You can spend credits already in your wallet, including credits added by an administrator, without verifying your email. Buying new credits has separate verification and eligibility requirements.`,
+        "Spending points",
+        `A paid game attempt costs ${creditsPerGame} points and lasts up to ${paidMinutes} minutes. The game screen asks you to confirm the deduction before continuing. You can spend points already in your Point Box, including points added by an administrator, without verifying your email. Buying new points has separate verification and eligibility requirements.`,
       ],
       [
         "Order adjustments",
-        "An approved refund adjusts the wallet. Support can record a correction to a wallet balance. Review Wallet for your balance and credit movements. If you think a deduction or adjustment is incorrect, send support the game name or order reference and the approximate time.",
+        "An approved refund adjusts the Point Box. Support can record a correction to the points total. Review Point Box for your available points and recent activity. If you think a deduction or adjustment is incorrect, send support the game name or order reference and the approximate time.",
       ],
       [
         "Paid attempts and family profiles",
@@ -252,7 +252,7 @@ export const legal = [
       ],
       [
         "Play fairly",
-        "Play through the provided game controls. Do not use automation to falsify scores, manipulate credits or payments, bypass account limits, or disrupt other players’ access. Do not use another person’s account or payment method without permission.",
+        "Play through the provided game controls. Do not use automation to falsify scores, manipulate points or payments, bypass account limits, or disrupt other players’ access. Do not use another person’s account or payment method without permission.",
       ],
       [
         "Report problems and request a review",
@@ -294,7 +294,7 @@ export const legal = [
       ],
       [
         "Availability and errors",
-        "Game access can be interrupted by a browser, network or service problem. Contact support if an interruption affected a paid attempt or wallet balance. The terms and refund policy explain how we review problems and what remedies may apply.",
+        "Game access can be interrupted by a browser, network or service problem. Contact support if an interruption affected a paid attempt or your available points. The terms and refund policy explain how we review problems and what remedies may apply.",
       ],
     ],
   },

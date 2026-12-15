@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BookOpen, Clock3, LayoutGrid, Wallet } from "lucide-react";
+import { BookOpen, Clock3, Coins, LayoutGrid } from "lucide-react";
 import { Link } from "react-router-dom";
 import { creditsPerGame, paidMs, previewSeconds } from "@percepto/shared";
 
@@ -27,18 +27,18 @@ const steps = [
   },
   {
     label: "Continue an attempt",
-    title: "Use credits when you’re ready to continue.",
-    description: `When the preview ends, an eligible player can choose to spend ${creditsPerGame} Gaming Credits to continue. Confirm the deduction on the game screen. A paid session covers one attempt and lasts up to ${sessionMinutes} minutes.`,
-    detail: "Your wallet balance is shown before you confirm.",
-    icon: Wallet,
-    link: "/credits",
-    action: "See credit pricing",
+    title: "Use points when you’re ready to continue.",
+    description: `When the preview ends, an eligible player can choose to spend ${creditsPerGame} points to continue. Confirm the deduction on the game screen. A paid session covers one attempt and lasts up to ${sessionMinutes} minutes.`,
+    detail: "You can see your available points before you confirm.",
+    icon: Coins,
+    link: "/points",
+    action: "See point pricing",
   },
   {
     label: "Track your progress",
     title: "Return to your games and activity.",
     description:
-      "Use your dashboard to revisit game history, personal bests, and favourites. Your wallet shows your available credits and recent movements. Find purchases and receipts in Transactions.",
+      "Use your dashboard to revisit game history, personal bests, and favourites. Your Point Box shows your available points and recent activity. Find purchases and receipts in Transactions.",
     detail: "Sign in to see activity associated with your account.",
     icon: BookOpen,
     link: "/dashboard",

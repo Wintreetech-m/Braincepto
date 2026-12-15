@@ -568,7 +568,7 @@ main {
 }
 .cover-tile-play {
   position: absolute;
-  top: 38%;
+  top: 50%;
   left: 50%;
   translate: -50% -50%;
   display: grid;
@@ -600,12 +600,9 @@ main {
 @media (hover: none) {
   .cover-tile-play,
   .cover-tile:is(:hover, :focus-within) .cover-tile-play {
-    top: 8px;
-    left: 8px;
     width: 31px;
     opacity: 1;
     transform: none;
-    translate: none;
   }
   .cover-tile-play svg {
     width: 14px;
@@ -774,14 +771,16 @@ main {
 }
 .slider-top {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
   margin-bottom: 10px;
 }
-.slider-top strong {
+.slider-points strong {
   display: block;
-  font: 650 2.45rem/1.15 var(--display);
+  color: var(--accent);
+  font: 700 clamp(2.45rem, 5vw, 3.3rem) / 1.05 var(--display);
   margin-top: 4px;
 }
 .switch {
@@ -855,11 +854,11 @@ input[type="range"] {
   color: var(--muted);
   margin-bottom: 16px;
 }
-.credit-rules {
+.point-rules {
   margin-block: 16px;
   border-top: 1px solid var(--line);
 }
-.credit-rules > div {
+.point-rules > div {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -867,11 +866,11 @@ input[type="range"] {
   padding: 10px 0;
   border-bottom: 1px solid var(--line);
 }
-.credit-rules dt {
+.point-rules dt {
   color: var(--muted);
   font-size: 0.94rem;
 }
-.credit-rules dd {
+.point-rules dd {
   margin: 0;
   text-align: right;
   font-size: 0.93rem;
@@ -1139,6 +1138,17 @@ textarea {
 }
 .records > article:nth-child(2n) {
   background: #161f3c;
+}
+.point-box-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 14px;
+}
+.point-box-summary .primary {
+  margin-top: 12px;
+}
+.point-box-history {
+  margin-top: 24px;
 }
 .prose-content {
   max-width: 74ch;
@@ -1775,7 +1785,10 @@ textarea {
   .footer-directory a,
   .tour-navigation button,
   .showcase-options button {
-    transition: background-color 170ms, border-color 170ms, color 170ms;
+    transition:
+      background-color 170ms,
+      border-color 170ms,
+      color 170ms;
   }
   .card-image .game-art,
   .cover-tile .game-art {
@@ -1794,7 +1807,8 @@ textarea {
   .category-arrow {
     transition: translate 200ms ease-out;
   }
-  :is(a.primary, a.secondary, .card-play, .text-link):is(:hover, :focus-visible) svg,
+  :is(a.primary, a.secondary, .card-play, .text-link):is(:hover, :focus-visible)
+    svg,
   .category-tile:is(:hover, :focus-visible) .category-arrow {
     translate: 3px -2px;
   }

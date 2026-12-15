@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("explains the preview, credit deduction, and checkout steps", async ({
+test("explains the preview, point deduction, and checkout steps", async ({
   page,
 }) => {
   await page.goto("/");
@@ -11,10 +11,8 @@ test("explains the preview, credit deduction, and checkout steps", async ({
     page.getByText(/eligible preview gives you 40 seconds/),
   ).toBeVisible();
   await tour.getByRole("button", { name: "Continue an attempt" }).click();
-  await expect(
-    page.getByText(/choose to spend 25 Gaming Credits/),
-  ).toBeVisible();
-  await page.getByRole("link", { name: "See credit pricing" }).click();
+  await expect(page.getByText(/choose to spend 25 points/)).toBeVisible();
+  await page.getByRole("link", { name: "See point pricing" }).click();
   await expect(
     page.getByRole("heading", { name: "How checkout works" }),
   ).toBeVisible();
@@ -24,7 +22,7 @@ test("explains the preview, credit deduction, and checkout steps", async ({
   await page
     .getByText("Will I be charged automatically?", { exact: true })
     .click();
-  await expect(page.getByText(/Credit purchases are one-time/)).toBeVisible();
+  await expect(page.getByText(/Point purchases are one-time/)).toBeVisible();
 });
 import { creditsPerGame, games, paidMs, previewMs } from "@percepto/shared";
 test.beforeEach(async ({ page }) => {
@@ -33,6 +31,62 @@ test.beforeEach(async ({ page }) => {
   );
   await page.route("**/api/v1/merchant", (route) =>
     route.fulfill({ json: {} }),
+  );
+  await page.route("**/api/v1/pricing/config", (route) =>
+    route.fulfill({ json: { available: true } }),
+  );
+});
+test("redirects saved pricing and policy links to the updated pages", async ({
+  page,
+}) => {
+  await page.goto("/credits");
+  await expect(page).toHaveURL(/\/points$/);
+  await expect(page.getByRole("heading", { name: "Get Points" })).toBeVisible();
+  await expect(page.getByRole("main")).not.toContainText(
+    /\b(?:wallet|credits?)\b/i,
+  );
+  await page.goto("/gaming-credit-policy");
+  await expect(page).toHaveURL(/\/gaming-points-policy$/);
+  await expect(
+    page.getByRole("heading", { name: "Gaming Points Policy" }),
+  ).toBeVisible();
+  await expect(page.getByRole("main")).not.toContainText(
+    /\b(?:wallet|credits?)\b/i,
+  );
+});
+
+test("shows point terminology in admin records", async ({ page }) => {
+  await page.route("**/api/v1/auth/me", (route) =>
+    route.fulfill({
+      json: {
+        csrf: "t".repeat(43),
+        user: { id: "staff", name: "Staff", role: "ADMIN", credits: 50 },
+      },
+    }),
+  );
+  await page.route("**/api/v1/admin/wallets", (route) =>
+    route.fulfill({
+      json: [{ id: "entry", balance: 50, delta: 50, reason: "PURCHASE" }],
+    }),
+  );
+  await page.route("**/api/v1/admin/audit-logs", (route) =>
+    route.fulfill({
+      json: [{ id: "audit", action: "ADMIN_CREDIT_ADJUSTED" }],
+    }),
+  );
+  await page.goto("/admin/wallets");
+  await expect(page).toHaveURL(/\/admin\/point-box-management$/);
+  const admin = page.getByRole("navigation", { name: "Administration" });
+  await expect(
+    admin.getByRole("link", { name: "Point Box Management" }),
+  ).toHaveAttribute("aria-current", "page");
+  await expect(page.getByText("Points after transaction")).toBeVisible();
+  await admin.getByRole("link", { name: "Audit logs" }).click();
+  await expect(
+    page.getByText("Points adjusted", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("main")).not.toContainText(
+    /\b(?:wallets?|credits?)\b/i,
   );
 });
 test("finds and opens a game on the responsive catalogue", async ({ page }) => {
@@ -159,7 +213,7 @@ test("lets a player with credits continue an expired preview without email verif
   await page.goto("/games/water-works");
   await page.getByRole("button", { name: "Start game" }).click();
   await expect(page.getByText(/After deduction: 9,975/)).toBeVisible();
-  const resume = page.getByRole("button", { name: "Continue for 25 Credits" });
+  const resume = page.getByRole("button", { name: "Continue for 25 Points" });
   await expect(resume).toBeEnabled();
   await resume.click();
   await expect(page.getByText("Paid session", { exact: true })).toBeVisible();

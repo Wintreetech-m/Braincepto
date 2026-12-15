@@ -54,6 +54,16 @@ test.describe("MongoDB-backed browser checkout", () => {
   }, info) => {
     test.setTimeout(previewMs + 60000);
     const addressEmail = info.project.name + "-" + email;
+    const browserErrors: string[] = [];
+    page.on("pageerror", (error) => browserErrors.push(error.message));
+    page.on("response", (response) => {
+      if (
+        response.url().startsWith(address + "/api/") &&
+        response.status() >= 400
+      ) {
+        browserErrors.push(response.status() + " " + response.url());
+      }
+    });
     await page.goto(address + "/register");
     await page.getByLabel("Display name").fill("Browser QA");
     await page.getByLabel("Email address").fill(addressEmail);
@@ -93,16 +103,14 @@ test.describe("MongoDB-backed browser checkout", () => {
     await page
       .getByRole("link", { name: "Purchase controls", exact: true })
       .click();
-    await page
-      .getByRole("checkbox", { name: "Allow Gaming Credit purchases" })
-      .check();
+    await page.getByRole("checkbox", { name: "Allow Point purchases" }).check();
     await page.getByRole("button", { name: "Save purchase controls" }).click();
     await expect(page.getByRole("status")).toHaveText("Saved.");
     for (const [currency, amount] of [
       ["USD", "$5.00"],
       ["EUR", "€5.00"],
     ]) {
-      await page.goto(address + "/credits");
+      await page.goto(address + "/points");
       await page.getByRole("button", { name: currency, exact: true }).click();
       const slider = page.getByRole("slider", { name: "Purchase amount" });
       await slider.focus();
@@ -123,10 +131,61 @@ test.describe("MongoDB-backed browser checkout", () => {
         page.getByText("Total " + amount, { exact: true }),
       ).toBeVisible();
     }
-    await page.goto(address + "/dashboard/wallet");
+    await page.goto(address + "/dashboard/point-box");
+    await expect(page.getByText("1,000 points", { exact: true })).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "1,000 Gaming Credits" }),
+      page
+        .getByRole("navigation", { name: "Dashboard" })
+        .getByRole("link", { name: "Point Box", exact: true }),
+    ).toHaveAttribute("aria-current", "page");
+    await expect(
+      page.getByRole("heading", { name: "Available Points" }),
     ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Receipt", exact: true }),
+    ).toHaveCount(2);
+    await expect(page.getByRole("main")).not.toContainText(
+      /\b(?:wallet|credits?)\b/i,
+    );
+    if (info.project.name === "desktop") {
+      const viewport = page.viewportSize()!;
+      await page.setViewportSize({ width: 768, height: 1024 });
+      await expect(
+        page.getByRole("heading", { name: "Point Packages" }),
+      ).toBeVisible();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(768);
+      await page.setViewportSize(viewport);
+    }
+
+    await page.goto(address + "/checkout?amount=500&currency=USD");
+    await page.getByRole("button", { name: "Get checkout quote" }).click();
+    await page.getByLabel("Confirm your password").fill(password);
+    await page
+      .getByRole("checkbox", { name: /I accept the Terms and Refund Policy/ })
+      .check();
+    await page.getByRole("button", { name: "Open test checkout" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Processing payment" }),
+    ).toBeVisible();
+    expect(
+      (await db!.user.findUniqueOrThrow({ where: { id: user.id } })).credits,
+    ).toBe(1000);
+    await page.getByLabel("Test result").selectOption("decline");
+    await page.getByRole("button", { name: "Run test payment" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Payment failed" }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("No points were added for this order."),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "View Point Box" }).click();
+    await expect(page.getByText("1,000 points", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText("$5.00 · FAILED", { exact: true }),
+    ).toBeVisible();
+
     await page.goto(address + "/games/water-works");
     await page.getByRole("button", { name: "Start game" }).click();
     await expect(
@@ -143,11 +202,13 @@ test.describe("MongoDB-backed browser checkout", () => {
         name: "Your complimentary preview has ended.",
       }),
     ).toBeVisible({ timeout: previewMs + 7000 });
-    await page.getByRole("button", { name: "Continue for 25 Credits" }).click();
+    await page.getByRole("button", { name: "Continue for 25 Points" }).click();
     await expect(page.getByText("Paid session", { exact: true })).toBeVisible();
-    await page.goto(address + "/dashboard/wallet");
+    await page.goto(address + "/dashboard/point-box");
+    await expect(page.getByText("975 points", { exact: true })).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "975 Gaming Credits" }),
+      page.getByText("Paid game attempt", { exact: true }),
     ).toBeVisible();
+    expect(browserErrors).toEqual([]);
   });
 });

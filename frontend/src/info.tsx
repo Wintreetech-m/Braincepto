@@ -1,6 +1,5 @@
 import { Link, Navigate, useParams } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
-import { policyVersion } from "@percepto/shared";
 import { Faq, useMe } from "./site";
 import { GuidedTour } from "./guide";
 import { BusinessContact } from "./merchant";
@@ -26,7 +25,7 @@ const info: Record<string, [string, string]> = {
   ],
   faq: [
     "Frequently asked questions",
-    "Find answers about previews, game sessions, Gaming Credits, and family play.",
+    "Find answers about previews, game sessions, points, and family play.",
   ],
   "404": ["Page not found", "The requested page is unavailable."],
   "500": [
@@ -52,8 +51,7 @@ export function InfoPage() {
       <section className="wrap section page">
         <h1>Contact support</h1>
         <p className="lead">
-          Get help with Braincepto games, your account, Gaming Credits, or an
-          order.
+          Get help with Braincepto games, your account, points, or an order.
         </p>
         <div className="split contact-panels">
           <section className="panel" aria-labelledby="contact-company">
@@ -84,7 +82,7 @@ export function InfoPage() {
       <section className="wrap section page">
         <h1>Policies and terms</h1>
         <p className="lead">
-          Read how Braincepto handles accounts, privacy, game credits and orders.
+          Read how Braincepto handles accounts, privacy, game points and orders.
         </p>
         <nav className="policy-directory" aria-label="Braincepto policies">
           {legal.map(({ slug, title, summary }) => (
@@ -116,7 +114,6 @@ export function InfoPage() {
           </Link>
           <h1>{policy.title}</h1>
           <p className="lead">{policy.summary}</p>
-          <p className="muted">Version {policyVersion}</p>
           <section aria-labelledby="policy-operator">
             <h2 id="policy-operator">Company details</h2>
             <BusinessContact />

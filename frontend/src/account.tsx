@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Link,
@@ -9,7 +9,7 @@ import {
   useParams,
   useSearchParams,
 } from "react-router-dom";
-import { games, money, quote } from "@percepto/shared";
+import { games, money, pricing, quote } from "@percepto/shared";
 import { api } from "./client";
 import { MerchantDetails } from "./merchant";
 import { Card, useMe } from "./site";
@@ -41,7 +41,9 @@ type Row = {
   reason?: string;
   delta?: number;
   balance?: number;
+  createdAt?: string;
   order?: Order;
+  quote?: PaymentQuote;
   subject?: string;
   messages?: { id: string; staff: boolean; body: string }[];
   [key: string]: unknown;
@@ -259,7 +261,7 @@ export function AuthPage({ mode }: { mode: string }) {
                   </label>
                   <label className="check">
                     <input name="adult" type="checkbox" /> I am also 18 or older
-                    and eligible to buy Gaming Credits.
+                    and eligible to purchase points.
                   </label>
                   <label className="check">
                     <input name="accepted" type="checkbox" required /> I accept
@@ -354,16 +356,18 @@ export function Checkout() {
         opening test checkout.
       </p>
       {!selection ? (
-        <Link className="primary" to="/credits">
+        <Link className="primary" to="/points">
           Choose a purchase amount
         </Link>
       ) : (
         <div className="panel checkout-summary">
           <h2>Order summary</h2>
-          <dl className="credit-rules">
+          <dl className="point-rules">
             <div>
-              <dt>Credits added</dt>
-              <dd>{selection.credits.toLocaleString()} Gaming Credits</dd>
+              <dt>Points purchased</dt>
+              <dd>
+                {(q?.credits ?? selection.credits).toLocaleString()} points
+              </dd>
             </div>
             <div>
               <dt>Currency</dt>
@@ -399,7 +403,7 @@ export function Checkout() {
             </>
           ) : (
             <>
-              <dl className="credit-rules">
+              <dl className="point-rules">
                 <div>
                   <dt>Base amount</dt>
                   <dd>{money(q.amount, q.currency)}</dd>
@@ -418,7 +422,7 @@ export function Checkout() {
               </p>
               <MerchantDetails />
               <p>
-                Credits are delivered to your wallet after payment confirmation.
+                Points appear in your Point Box after payment is verified.
                 Review the{" "}
                 <Link
                   className="text-link"
@@ -481,7 +485,7 @@ export function Checkout() {
             </>
           )}
           <div className="inline-links">
-            <Link to="/credits">Change amount or currency</Link>
+            <Link to="/points">Change amount or currency</Link>
           </div>
         </div>
       )}
@@ -504,6 +508,14 @@ export function PaymentResult() {
         : false,
   });
   const row = result.data;
+  const paid = row?.status === "PAID";
+  useEffect(() => {
+    if (paid) {
+      void client.invalidateQueries({ queryKey: ["me"] });
+      void client.invalidateQueries({ queryKey: ["purchase-history"] });
+      void client.invalidateQueries({ queryKey: ["dashboard", "point-box"] });
+    }
+  }, [client, paid]);
   const state =
     row?.status ?? (status === "cancelled" ? "CANCELLED" : "PENDING");
   return (
@@ -527,10 +539,12 @@ export function PaymentResult() {
       )}
       {row && (
         <p className="lead">
-          {row.quote.credits.toLocaleString()} Gaming Credits ·{" "}
+          {row.quote.credits.toLocaleString()} points ·{" "}
           {money(row.quote.total, row.quote.currency)}
         </p>
       )}
+      {paid && <p>Your points are ready to use in your Point Box.</p>}
+      {state === "FAILED" && <p>No points were added for this order.</p>}
       {row?.provider === "mock" &&
         row.status === "PENDING" &&
         status !== "cancelled" && (
@@ -578,11 +592,11 @@ export function PaymentResult() {
             View receipt
           </Link>
         )}
-        <Link className="secondary" to="/dashboard/wallet">
-          View wallet
+        <Link className="secondary" to="/dashboard/point-box">
+          View Point Box
         </Link>
-        <Link className="secondary" to="/credits">
-          Gaming Credits
+        <Link className="secondary" to="/points">
+          Get Points
         </Link>
       </div>
     </section>
@@ -616,7 +630,7 @@ export function Receipt() {
           <p>
             {row.paidAt && new Date(row.paidAt).toLocaleString()} · {row.status}
           </p>
-          <p>{row.quote.credits.toLocaleString()} Gaming Credits</p>
+          <p>{row.quote.credits.toLocaleString()} points</p>
           <p>Base amount {money(row.quote.amount, row.quote.currency)}</p>
           <p>Tax {money(row.quote.tax, row.quote.currency)}</p>
           <p>Total {money(row.quote.total, row.quote.currency)}</p>
@@ -631,7 +645,7 @@ export function Receipt() {
 const accountNav = [
   ["Overview", ""],
   ["Profile", "profile"],
-  ["Wallet", "wallet"],
+  ["Point Box", "point-box"],
   ["Transactions", "transactions"],
   ["Game history", "game-history"],
   ["Favorites", "favorites"],
@@ -645,12 +659,12 @@ const accountNav = [
 ] as const;
 const adminNav = [
   ["Overview", ""],
-  ["Users", "users"],
+  ["Users & Points Management", "users"],
   ["Games", "games"],
   ["Game sessions", "game-sessions"],
-  ["Credit pricing", "credit-pricing"],
-  ["Wallets", "wallets"],
-  ["Payments", "payments"],
+  ["Point Packages", "point-packages"],
+  ["Point Box Management", "point-box-management"],
+  ["Points Transactions", "points-transactions"],
   ["Refunds", "refunds"],
   ["Disputes", "disputes"],
   ["Risk", "risk"],
@@ -661,6 +675,11 @@ const adminNav = [
   ["Audit logs", "audit-logs"],
   ["Reports", "reports"],
 ] as const;
+const adminEndpoints: Record<string, string> = {
+  "point-packages": "credit-pricing",
+  "point-box-management": "wallets",
+  "points-transactions": "payments",
+};
 function Shell({
   admin = false,
   section,
@@ -703,12 +722,12 @@ function ErrorLine({ error }: { error: Error | null }) {
     )
   );
 }
-function RecordList({
+function RecordList<T extends Row>({
   rows,
   render,
 }: {
-  rows: Row[] | undefined;
-  render: (r: Row) => ReactNode;
+  rows: T[] | undefined;
+  render: (r: T) => ReactNode;
 }) {
   if (!rows) return <p className="muted">Loading records…</p>;
   return rows.length ? (
@@ -721,6 +740,54 @@ function RecordList({
     <p className="muted">No records yet.</p>
   );
 }
+const activityLabels: Record<string, string> = {
+  PURCHASE: "Points purchase",
+  GAME_SESSION: "Paid game attempt",
+  REFUND: "Purchase refund",
+};
+
+function activityLabel(reason: string) {
+  return (
+    activityLabels[reason] ??
+    reason
+      .replace(/\bwallets?\b/gi, "Point Box")
+      .replace(/\bcredits?\b/gi, "points")
+  );
+}
+
+function PurchaseHistory({ orders }: { orders: Order[] | undefined }) {
+  return (
+    <RecordList
+      rows={orders}
+      render={(order) => (
+        <>
+          <div>
+            <strong>{order.quote.credits.toLocaleString()} points</strong>
+            <div className="muted">
+              {new Date(order.paidAt ?? order.createdAt).toLocaleDateString()}
+            </div>
+          </div>
+          <span>
+            {money(order.quote.total, order.quote.currency)} · {order.status}
+          </span>
+          {order.paidAt ? (
+            <Link className="text-link" to={"/receipts/" + order.id}>
+              Receipt
+            </Link>
+          ) : (
+            <Link
+              className="text-link"
+              to={"/payment/processing?order=" + order.id}
+            >
+              Order details
+            </Link>
+          )}
+        </>
+      )}
+    />
+  );
+}
+
 export function AccountPage() {
   const location = useLocation(),
     section = location.pathname.split("/")[2] ?? "",
@@ -729,8 +796,7 @@ export function AccountPage() {
     nav = useNavigate();
   const user = me.data?.user;
   const endpoints: Record<string, string> = {
-    wallet: "/wallet/ledger",
-    transactions: "/payments/history",
+    "point-box": "/wallet/ledger",
     "game-history": "/users/me/history",
     favorites: "/users/me/favorites",
     achievements: "/users/me/achievements",
@@ -755,12 +821,15 @@ export function AccountPage() {
             monthlyLimit: number;
           }
       >(endpoints[section]),
-    enabled: !!user && !!endpoints[section],
+    enabled: !!user && !me.data?.child && !!endpoints[section],
   });
   const orders = useQuery({
-    queryKey: ["orders-for-refund"],
+    queryKey: ["purchase-history", user?.id],
     queryFn: () => api<Order[]>("/payments/history"),
-    enabled: !!user && section === "refunds",
+    enabled:
+      !!user &&
+      !me.data?.child &&
+      ["point-box", "transactions", "refunds"].includes(section),
   });
   const update = async (
     path: string,
@@ -794,7 +863,7 @@ export function AccountPage() {
       content = (
         <div className="panel">
           <h2>Welcome, {user.name}</h2>
-          <p>{user.credits.toLocaleString()} Gaming Credits available</p>
+          <p>Available Points · {user.credits.toLocaleString()}</p>
           {!user.verified && (
             <Form
               button="Resend verification email"
@@ -808,15 +877,15 @@ export function AccountPage() {
                 ).message
               }
             >
-              <p>Verify your email to buy Gaming Credits.</p>
+              <p>Verify your email to purchase points.</p>
             </Form>
           )}
           <div className="actions">
             <Link className="primary" to="/games">
               Explore games
             </Link>
-            <Link className="secondary" to="/dashboard/wallet">
-              My wallet
+            <Link className="secondary" to="/dashboard/point-box">
+              My Point Box
             </Link>
           </div>
         </div>
@@ -839,49 +908,67 @@ export function AccountPage() {
         </div>
       );
       break;
-    case "wallet":
+    case "point-box":
       content = (
         <>
-          <div className="panel">
-            <h2>{user.credits.toLocaleString()} Gaming Credits</h2>
-            <Link className="primary" to="/credits">
-              Buy Credits
-            </Link>
+          <div className="point-box-summary">
+            <section className="panel">
+              <h2>Available Points</h2>
+              <p className="lead">{user.credits.toLocaleString()} points</p>
+            </section>
+            <section className="panel">
+              <h2>Point Packages</h2>
+              <p>
+                Choose from {quote(pricing.min, "USD").credits.toLocaleString()}{" "}
+                to {quote(pricing.max, "USD").credits.toLocaleString()} points
+                and see the price in USD or EUR.
+              </p>
+              <Link className="primary" to="/points">
+                Get Points
+              </Link>
+            </section>
           </div>
-          <RecordList
-            rows={rows}
-            render={(r) => (
-              <>
-                <span>{r.reason?.replaceAll("_", " ")}</span>
-                <span>
-                  {r.delta} · Balance {r.balance}
-                </span>
-              </>
+          <section className="point-box-history">
+            <h2>Purchase history</h2>
+            {orders.isError ? (
+              <ErrorLine error={orders.error} />
+            ) : (
+              <PurchaseHistory orders={orders.data} />
             )}
-          />
+          </section>
+          <section className="point-box-history">
+            <h2>Points History</h2>
+            {query.isError || (
+              <RecordList
+                rows={rows}
+                render={(r) => (
+                  <>
+                    <div>
+                      <strong>{r.reason && activityLabel(r.reason)}</strong>
+                      {r.createdAt && (
+                        <div className="muted">
+                          {new Date(r.createdAt).toLocaleDateString()}
+                        </div>
+                      )}
+                    </div>
+                    <span>
+                      {r.delta && r.delta > 0 ? "+" : ""}
+                      {r.delta?.toLocaleString()} points ·{" "}
+                      {r.balance?.toLocaleString()} after transaction
+                    </span>
+                  </>
+                )}
+              />
+            )}
+          </section>
         </>
       );
       break;
     case "transactions":
-      content = (
-        <RecordList
-          rows={rows}
-          render={(r) => {
-            const o = r as unknown as Order;
-            return (
-              <>
-                <span>
-                  {money(o.quote.total, o.quote.currency)} · {o.status}
-                </span>
-                {o.paidAt && (
-                  <Link className="text-link" to={"/receipts/" + o.id}>
-                    Receipt
-                  </Link>
-                )}
-              </>
-            );
-          }}
-        />
+      content = orders.isError ? (
+        <ErrorLine error={orders.error} />
+      ) : (
+        <PurchaseHistory orders={orders.data} />
       );
       break;
     case "game-history":
@@ -1080,7 +1167,7 @@ export function AccountPage() {
                   type="checkbox"
                   defaultChecked={query.data.purchasesEnabled}
                 />{" "}
-                Allow Gaming Credit purchases
+                Allow Point purchases
               </label>
               <p className="muted">
                 Test limits are shared across USD and EUR.
@@ -1224,6 +1311,18 @@ export function AccountPage() {
     </Shell>
   );
 }
+const recordLabels: Record<string, string> = {
+  credits: "Available Points",
+  balance: "Points after transaction",
+  delta: "Points change",
+  min: "Minimum package (points)",
+  max: "Maximum package (points)",
+  step: "Package increment (points)",
+  initial: "Default package (points)",
+  pointsPurchased: "Points purchased",
+  orderTotal: "Order total",
+};
+
 function Values({ row }: { row: Record<string, unknown> }) {
   return (
     <dl>
@@ -1231,8 +1330,16 @@ function Values({ row }: { row: Record<string, unknown> }) {
         .filter(([, v]) => v !== null && typeof v !== "object")
         .map(([key, value]) => (
           <div key={key}>
-            <dt className="muted">{key.replace(/([A-Z])/g, " $1")}</dt>
-            <dd>{String(value)}</dd>
+            <dt className="muted">
+              {recordLabels[key] ?? key.replace(/([A-Z])/g, " $1")}
+            </dt>
+            <dd>
+              {key === "action" && value === "ADMIN_CREDIT_ADJUSTED"
+                ? "Points adjusted"
+                : key === "reason"
+                  ? activityLabel(String(value))
+                  : String(value)}
+            </dd>
           </div>
         ))}
     </dl>
@@ -1252,7 +1359,9 @@ export function AdminPage() {
     queryKey: ["admin", section, query],
     queryFn: () =>
       api<Row[] | Record<string, unknown>>(
-        "/admin/" + (section || "overview") + query,
+        "/admin/" +
+          (adminEndpoints[section] ?? (section || "overview")) +
+          query,
       ),
     enabled:
       user?.role === "ADMIN" && adminNav.some(([, key]) => key === section),
@@ -1300,11 +1409,19 @@ export function AdminPage() {
           render={(r) => (
             <>
               <Values row={r} />
+              {section === "points-transactions" && r.quote && (
+                <Values
+                  row={{
+                    pointsPurchased: r.quote.credits,
+                    orderTotal: money(r.quote.total, r.quote.currency),
+                  }}
+                />
+              )}
               {section === "users" && typeof r.credits === "number" && (
                 <details>
-                  <summary>Adjust credits</summary>
+                  <summary>Adjust points</summary>
                   <Form
-                    button="Save credit balance"
+                    button="Save available points"
                     onSubmit={async (d) => {
                       try {
                         await api("/admin/users/" + r.id + "/credits", "POST", {
@@ -1321,7 +1438,7 @@ export function AdminPage() {
                     }}
                   >
                     <label>
-                      New credit balance
+                      New available points
                       <input
                         name="balance"
                         type="number"
@@ -1333,7 +1450,7 @@ export function AdminPage() {
                     </label>
                     <Field
                       name="reason"
-                      label="Reason shown in the user's wallet"
+                      label="Reason shown in the user's Point Box"
                       min={3}
                     />
                   </Form>

@@ -81,7 +81,7 @@ adminRoutes.post("/users/:id/credits", async (req, res) => {
     if (user.credits !== previousBalance) {
       fail(
         409,
-        "This wallet balance changed. Check the current balance and try again.",
+        "Available points changed. Check the current total and try again.",
       );
     }
     await t.user.update({ where: { id }, data: { credits: balance } });
@@ -282,7 +282,10 @@ adminRoutes.post("/refunds/:id", async (req, res) => {
       data: { credits: { decrement: credits } },
     });
     if (!changed.count)
-      fail(409, "The customer has already spent some of the purchase credits.");
+      fail(
+        409,
+        "The customer has already spent some of the points from this purchase.",
+      );
     const user = ensure(await t.user.findUnique({ where: { id: row.userId } }));
     await t.ledger.create({
       data: {

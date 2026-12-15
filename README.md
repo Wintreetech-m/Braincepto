@@ -53,18 +53,18 @@ registration and reset emails when running Mailpit. Change `APP_ORIGIN` only if
 you use a different browser address, and keep the browser address the same
 throughout a test. API probes are `/api/health` and `/api/ready` on port 3000.
 
-1. Register an adult account and sign in. For credit-purchase testing, request email
+1. Register an adult account and sign in. For point purchase testing, request email
    verification from the dashboard and open the link in Mailpit.
 2. In **Dashboard → Purchase controls**, enable purchases and set test budgets.
    If sign-in was over ten minutes ago, confirm your password in **Security**.
-3. Choose USD or EUR on **Credits**, get a quote, confirm your password and the
+3. Choose USD or EUR on **Get Points**, get a quote, confirm your password and the
    purchase terms, and approve a mock payment on the development checkout page.
-4. Open **Wallet** or **Transactions** to see the shared balance and receipt.
-   Start an eligible 40-second preview and confirm a 25 Gaming Credit deduction
+4. Open **Point Box** or **Transactions** to see the available points and receipt.
+   Start an eligible 40-second preview and confirm a 25-point deduction
    after the preview to continue the same attempt.
 
 The slider defaults to 25 units and supports 5–500 in increments of 5.
-Each USD or EUR unit adds 100 Gaming Credits. All amounts are stored in minor
+Each USD or EUR unit adds 100 points. All amounts are stored in minor
 units. These test purchases carry zero test tax. Tax jurisdiction, calculation,
 and approved merchant limits still need production configuration.
 
@@ -89,7 +89,7 @@ Set `PAYMENT_PROVIDER=stripe` and configure a Stripe test secret plus the
 webhook signing secret. Forward Stripe test events to
 `http://127.0.0.1:3000/api/v1/payments/webhooks/stripe`. The handler verifies the
 signature on the original request body and looks up the Checkout Session before
-wallet fulfillment. Checkout runs on Stripe's hosted page. Use Stripe's test
+point allocation. Checkout runs on Stripe's hosted page. Use Stripe's test
 payment guide for test card values. [Stripe Checkout fulfillment](https://docs.stripe.com/checkout/fulfillment)
 
 ## Games

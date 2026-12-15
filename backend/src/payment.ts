@@ -265,8 +265,7 @@ pay.post("/payments/checkout", async (req, res) => {
                   currency: q.currency.toLowerCase(),
                   unit_amount: q.total,
                   product_data: {
-                    name:
-                      q.credits.toLocaleString() + " Braincepto Gaming Credits",
+                    name: q.credits.toLocaleString() + " Braincepto Points",
                   },
                 },
               },

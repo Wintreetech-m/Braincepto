@@ -261,7 +261,7 @@ for (const action of [
           if (!debit.count)
             fail(
               409,
-              `You need at least ${creditsPerGame} Gaming Credits to continue.`,
+              `You need at least ${creditsPerGame} points to continue.`,
             );
           const balance = ensure(
             await t.user.findUnique({ where: { id: account.userId } }),
